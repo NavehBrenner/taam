@@ -119,18 +119,33 @@ profiler is a real but weak discriminator inside a style, and **D-002 option E �
 style-average as the floor of the chain — is the honest answer rather than a
 strawman.** Nothing closed; see `docs/06-profiler.md`.
 
+**Profile space is measured (2026-09-04, NVB-77).** PCA on the labelled vectors:
+**5 of 11 components carry 80%**, effective dimensionality 5.90 — real
+compression, at the pessimistic end of what we guessed. Only the first three
+components clear a permutation null, so "how many dimensions is taste" is an
+interval of 3–5 rather than a number, and D-003 gained an open sub-question about
+which one M3 spends. PC1 is rich/dark ↔ thin/light as predicted; **PC2 is
+sourness, not hop character**, which the prediction got wrong. `Bitter` loads
+equally on the roast axis and the hop axis, so the vocabulary's one bitter column
+is averaging two flavours (new D-001 sub-question). Its kill criterion could not
+have fired as written and was restated first — see `ROADMAP.md` M1.
+
 **The highest-value things left to run are the two questions M0 and NVB-96 both
 left open:** NVB-97 (does a sentence encoder read the description better than
 TF-IDF?) and NVB-84 (how much of the within-style residual is label noise, i.e.
 unlearnable by anyone?). The second is the missing denominator for every number
-above.
+above — including M1's, whose components are built from the same labels.
 
 ## Status
 
-**M0 is run and M2 logging is live.** One decision made (ADR-0001: public repo,
-MIT). The falsification harness passed its controls, the kill criterion did not
-fire, and the follow-up within-style question (NVB-96) is answered too. M1's PCA
-and clustering items are the next unstarted work.
+**M0, M1 and NVB-96 are run; M2 logging is live.** One decision made
+(ADR-0001: public repo, MIT). The falsification harness passed its controls, the kill criterion did not
+fire, and the follow-up within-style question (NVB-96) is answered too. **M1 is
+run as of 2026-09-04 (NVB-77): taste is about five-dimensional** — 5 of 11
+components carry 80%, only 3 clear a permutation null, and PC2 turns out to be
+sourness rather than the hop character we predicted. Its kill criterion had to be
+restated before the run, because as written ("12+ components" over an 11-axis
+vocabulary) it could never have fired.
 
 **Check-ins can be logged as of 2026-08-30 (NVB-80)** —
 `python scripts/checkin.py`, storing to a gitignored `data/taam.db`. This is the
@@ -150,5 +165,6 @@ Issues are milestone-shaped and each carries its kill criteria. The repo docs ar
 the source of truth for design; Linear is the source of truth for *what is
 being worked on*.
 
-**NVB-80 (start logging beers) is done — so start logging.** NVB-76 (M0) and
-NVB-96 (within-style) are both run; nothing is blocked on a download any more.
+**NVB-80 (start logging beers) is done — so start logging.** NVB-76 (M0),
+NVB-96 (within-style) and NVB-77 (M1) are all run; nothing is blocked on a
+download any more.

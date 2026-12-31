@@ -19,9 +19,9 @@ re-deriving it.
 
 | ID | Decision | Current lean | Status |
 |---|---|---|---|
-| D-001 | Beer descriptor vocabulary | Kaggle 13-axis set + hard numerics; `salty` now unmeasured, not fine | OPEN |
+| D-001 | Beer descriptor vocabulary | Kaggle 13-axis set + hard numerics; `salty` unmeasured; **`bitter` may be two axes** | OPEN |
 | D-002 | How to profile an item | Supervised regressor, LLM as fallback; **Hebrew fork: no lean, C withdrawn** | OPEN |
-| D-003 | Dimensionality reduction | PCA first, autoencoder only if PCA disappoints | OPEN |
+| D-003 | Dimensionality reduction | PCA first (measured: 11→5 axes); **open: does M3 use 3, 4 or 5?** | OPEN |
 | D-004 | Primary catalog source | catalog.beer (CC BY 4.0 ✅); Untappd dead (DE-002) | OPEN |
 | D-005 | Israeli / local coverage | label OCR + brewery pages + manual entry | OPEN |
 | D-006 | Preference model form | Bayesian linear regression on reduced axes | OPEN |
@@ -77,6 +77,31 @@ resolve it, no lean yet:
 Note the vocabulary is 13 axes in option A but the Kaggle set only ships 11
 scoreable ones (`floral` and `mouthfeel` are absent as columns). Those two are
 untested by M0, not endorsed by it.
+
+**What M1 added to the `salty` sub-question (2026-09-04, NVB-77).** It is not
+variance-free: `Salty` is the dominant loading (0.69) of PC4, which is
+bootstrap-stable in direction (0.937 |cos|), and it defines an entire k-means
+cluster — the German pilsner / helles / kölsch one, at +1.62. So dropping it
+would delete a distinct direction rather than a constant, which points at
+**option A** (keep it, let the model shrink it). Held back from being a lean by
+one thing: PC4's 9.2% share sits *below* the permutation null's p95 of 9.5%, so
+that direction is stable but not distinguishable from noise. Still unmeasured,
+now unmeasured for a more interesting reason.
+
+**New open sub-question, from M1: is `bitter` one axis or two?** `Bitter` loads
+0.42 on PC1 (with Body and Malty — roast bitterness) *and* 0.42 on PC3 (with
+Hoppy and Astringency — hop bitterness). One column is averaging two flavours
+that a drinker almost certainly separates, and an averaged axis is exactly the
+kind of thing that caps a preference model's ceiling without ever looking
+broken. Options, no lean:
+
+- **A. Leave it.** The Kaggle labels are what they are; splitting an axis we
+  cannot relabel is fiction.
+- **B. Split it at profiling time** — derive `bitter_roast` and `bitter_hop`
+  from the PC1/PC3 projections rather than from the raw column.
+- **C. Let the PCA carry it.** If M3 consumes components rather than axes, the
+  split is already represented and no new axis is needed. Cheapest, and it
+  costs the interpretable readout that D-001 exists to protect.
 
 ---
 
@@ -220,6 +245,39 @@ the first 4 components.
 
 **Note:** this decision is coupled to D-006. Fewer effective dimensions is the
 single cheapest way to make the model work at N=10.
+
+**What M1 measured (2026-09-04, NVB-77).** PCA on the labelled Kaggle vectors:
+**5 of 11 components carry 80%** (bootstrap CI 5–5, against 9 for a flat
+spectrum), effective dimensionality 5.90 of 11. The restated kill criterion (≥8
+components) did not fire. Full table in `docs/06-profiler.md`.
+
+The lean stays **B**, and option C stays untriggered *by its own stated test*:
+the first four components leave **24.8%** unexplained against the >30% bar. Note
+the margin is 5 points, not a rout — C is not falsified, it is unbought.
+
+Option A ("none, use all axes raw") is not falsified either and looks better
+than it did. The compression is real but modest: 11 → 5, not 11 → 3, and the
+first three components — the only ones that clear a permutation null — carry
+66%, not 80%.
+
+**New open sub-question: how many components does M3 actually use?** Three
+defensible answers came out of the same run and no lean between them:
+
+- **3** — the components that beat both the broken-stick and the permutation
+  null. Carries 66% of the variance. Fewest parameters, which is the whole point
+  at N=10.
+- **4** — what D-003's own >30%-in-4 test implies, and the middle of the
+  interval.
+- **5** — the ROADMAP's 80% rule as written.
+
+M3 should carry 4 and report 3 and 5 as a sensitivity check rather than pick one
+here on aesthetics.
+
+**Also measured, and it is the reason to believe any of this:** 58% of the axis
+variance is between styles, but the components are the same directions
+within-style as between — each of the top three lies 98–99% inside the top-4
+subspace of a PCA on the *within-style residual*, where a random direction would
+score 0.36. The reduction is therefore not a laundered style label.
 
 ---
 
