@@ -1,7 +1,7 @@
 """SQLite store for items and check-ins.
 
 Schema per `docs/04-data-model.md`, minus the tables nothing writes yet.
-`profile` and `palate` arrive with M0/M3; adding a table to SQLite later is
+`profile` and `palate` are recomputed from ratings on every call; adding a table to SQLite later is
 cheap, carrying an empty one around is not.
 
     from taam.storage import db
@@ -66,6 +66,27 @@ CREATE TABLE IF NOT EXISTS checkin_context (
     intent        TEXT
 );
 
+CREATE TABLE IF NOT EXISTS recommendation (
+    id           INTEGER PRIMARY KEY,
+    at           TEXT NOT NULL,
+    mood         TEXT NOT NULL,
+    occasion     TEXT,
+    model        TEXT NOT NULL,          -- model version that produced the ranking
+    chosen_item  INTEGER REFERENCES item(id),
+    followup_due TEXT NOT NULL,          -- when to ask how it was
+    status       TEXT NOT NULL DEFAULT 'open',  -- open | done | dismissed
+    checkin_id   INTEGER REFERENCES checkin(id)
+);
+
+CREATE TABLE IF NOT EXISTS recommendation_item (
+    recommendation_id INTEGER NOT NULL REFERENCES recommendation(id),
+    item_id           INTEGER NOT NULL REFERENCES item(id),
+    position          INTEGER NOT NULL,
+    predicted         REAL NOT NULL,     -- 0-10
+    sd                REAL NOT NULL,
+    PRIMARY KEY (recommendation_id, item_id)
+);
+
 CREATE INDEX IF NOT EXISTS checkin_at ON checkin(at DESC);
 """
 
@@ -87,10 +108,11 @@ def identity_key(name: str, maker: str | None) -> str:
 
     ponytail: D-015 is still open (NVB-90). This is the crudest key that stops
     the same beer being entered twice, and it is recomputable from name+maker
-    with one UPDATE, so it locks nothing. Upgrade when a catalog is populated
+    with one UPDATE, so it locks nothing. Hebrew letters are kept (NVB-115):
+    stripping them made two Hebrew-named beers from one brewery the same beer. Upgrade when a catalog is populated
     and real collisions show up.
     """
-    slug = re.sub(r"[^a-z0-9]+", "", f"{maker or ''}{name}".lower())
+    slug = re.sub(r"[^a-z0-9\u0590-\u05ff]+", "", f"{maker or ''}{name}".lower())
     return slug or (maker or "") + name
 
 
@@ -120,6 +142,15 @@ def find_or_create_item(con: sqlite3.Connection, name: str, **fields: object) ->
     cur = con.execute(
         f"INSERT INTO item ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})", vals)
     return int(cur.lastrowid or 0)
+
+
+def same_name_item(con: sqlite3.Connection, name: str, maker: str | None) -> int | None:
+    """An item with this name where one side never said who made it."""
+    wanted = identity_key(name, None)
+    for r in con.execute("SELECT id, name, maker FROM item"):
+        if identity_key(r["name"], None) == wanted and not (maker and r["maker"]):
+            return int(r["id"])
+    return None
 
 
 def recent_items(con: sqlite3.Connection, limit: int = 8) -> list[sqlite3.Row]:

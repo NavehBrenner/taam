@@ -18,6 +18,13 @@ when it is not. Two deliberate deviations from the sketch below:
   stops the same beer being entered twice, and it is recomputable from
   `name`/`maker` with one `UPDATE`, so it locks nothing.
 
+**Added by NVB-115 (2026-12-31):** `recommendation` (when, mood, occasion, model
+version, what was chosen, when to ask, status, resulting check-in) and
+`recommendation_item` (position, predicted, sd). Storing the prediction *before*
+the drink is what makes the scorecard honest. `identity_key` now keeps Hebrew
+letters: it used to strip them, so "Malka בלונדינית" and "Malka אדמונית" were
+one beer.
+
 ## Entities
 
 ```

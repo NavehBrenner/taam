@@ -176,8 +176,9 @@ between a portfolio project and a liability.
 
 | Source | Retention allowed? | Redistribution? | Attribution? | Verified |
 |---|---|---|---|---|
-| Kaggle Beer Profile set | yes | per dataset licence | cite | ☐ |
+| Kaggle Beer Profile set | yes | **CC BY 4.0** per its Kaggle page | required | ✅ NVB-115 |
 | BeerAdvocate / RateBeer (UCSD) | yes, research use | no | cite papers | ☐ |
+| BeerAdvocate 1.6M reviews (Kaggle `rdoume/beerreviews`) | **no licence stated** | **no** — only aggregates ship; per-beer rows stay in gitignored `data/processed/` | cite | ⚠️ NVB-115 |
 | beer.db | yes — public domain | yes | courtesy | ✅ *(but empty — DE-001)* |
 | catalog.beer | **yes — CC BY 4.0** | **yes, incl. commercial** | **required** | ✅ |
 | ~~Untappd API~~ | **no — 24h purge** | no | required | ❌ **access closed, DE-002** |

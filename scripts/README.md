@@ -55,6 +55,8 @@ Planned, in roadmap order:
   a 24h purge and the prose is the copyrightable part (docs/13 §3). That is what
   makes its output publishable in a public repo. Documented API only; it must
   never grow a scraping path (§10.1).
+- `build_model.py` — NVB-115. Fits the population prior, tests it against B0/B1/B2 on
+  held-out drinkers, and writes the shipped model and the local catalog.
 - `m1_profile_structure.py` — PCA / clustering of the labelled profile vectors.
 - `fetch_catalog.py` — cached pulls from catalog.beer / Untappd. (Not beer.db —
   that source is dead, see DEAD-ENDS DE-001.)

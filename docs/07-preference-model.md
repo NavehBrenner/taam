@@ -3,6 +3,28 @@
 **Job:** from a few dozen check-ins, learn a readable palate that predicts ratings
 with honest error bars.
 
+## What is implemented (NVB-115, 2026-12-31)
+
+`src/taam/preference/model.py`: the decomposition below, with the population
+prior of D-007 option C, fitted by EM on 3,000 BeerAdvocate histories.
+
+```
+rating = θ · [1, community, abv, 11 flavour axes] + style effect + item effect + noise
+θ ~ N(μ, Σ)   fitted across people; Naveh's ratings update it
+```
+
+- **All 11 axes, no PCA.** A fitted Σ already shrinks directions people do not
+  differ along, which is the job D-003's reduction was going to do.
+- **Refitted on every call.** One small linear solve, so no stored palate can go
+  stale. Snapshots (R-26) are recomputable from the check-ins' timestamps.
+- **`α` is back** (it was cut by DE-002): community scores come from the review
+  dump, kept in a local, gitignored catalog.
+- **The follow-up answers are stored but not modelled yet.** Claude sees them as
+  notes; the regression uses the rating only.
+
+Numbers against the baselines are in `docs/10-evaluation.md`. The short version:
+**the prior is worth a great deal, the personal part only a little.**
+
 ## The central difficulty
 
 N is small — 10 at first, maybe 200 eventually, and for whisky it will be ~15
