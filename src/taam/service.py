@@ -39,11 +39,14 @@ class Drink:
 
 @dataclass
 class Outcome:
-    """How a drink went. Everything but the rating is optional."""
+    """How a drink went. Everything but the rating is optional.
+
+    None means the question was never asked or answered; an empty list is an answer.
+    """
 
     rating: float
-    stood_out: list[str] = field(default_factory=list)
-    too_much: list[str] = field(default_factory=list)
+    stood_out: list[str] | None = None
+    too_much: list[str] | None = None
     another_now: str | None = None
     tags: list[str] = field(default_factory=list)
     notes: str | None = None
@@ -287,8 +290,9 @@ class Taam:
             con.commit()        # add_checkin runs its own transaction
             checkin = db.add_checkin(
                 con, item, outcome.rating,
-                [("stood_out", 1, outcome.stood_out), ("too_much", 1, outcome.too_much),
-                 ("another_now", 1, outcome.another_now)],
+                [(question, 1, answer) for question, answer in (
+                    ("stood_out", outcome.stood_out), ("too_much", outcome.too_much),
+                    ("another_now", outcome.another_now)) if answer is not None],
                 tags, outcome.notes, at=when or now())
             if recommendation_id is not None:
                 con.execute("UPDATE recommendation SET status = 'done', checkin_id = ?,"
@@ -339,7 +343,7 @@ class Taam:
         return [{"checkin_id": r["id"], "when": r["at"][:16], "name": r["name"], "maker": r["maker"],
                  "style": r["style"], "domain": r["domain"], "rating": r["rating"],
                  "notes": r["notes"], "tags": json.loads(r["tags"] or "[]"),
-                 **{k: v for k, v in answers[r["id"]].items() if v}} for r in rows]
+                 **answers[r["id"]]} for r in rows]
 
     def palate(self) -> dict:
         """The learned weights, in words, saying 'no signal yet' where there is none."""

@@ -124,6 +124,7 @@ def test_history_and_amend(taam: Taam) -> None:
     first = taam.log(MENU[0], Outcome(7, too_much=["sweet"], from_memory=True))["checkin_id"]
     entry = taam.history("gold")[0]
     assert entry["too_much"] == ["sweet"] and entry["tags"] == ["from-memory"]
+    assert "stood_out" not in entry         # never asked is not the same as "nothing"
     taam.amend(first, rating=4, notes="flat")
     assert taam.history()[0]["rating"] == 4
     line = next(r for r in taam.recommend(MENU)["ranking"] if r["name"] == "Goldstar")

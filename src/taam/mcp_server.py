@@ -43,7 +43,8 @@ Whenever a result has `overdue_followups`, ask about those too, briefly.
 Logging. Ask for a rating from 0 to 10, what stood out, and whether anything was too much; one
 short message, and only the rating is required. Never suggest a number or reveal the prediction
 before they rate: it biases the answer. `taam_had_expected` is fine to mention afterwards.
-Only log ratings they actually gave. For drinks they remember from before, set from_memory.
+Only log ratings they actually gave. The ranking learns from the number; the words are kept
+as notes for you to read back, so do not promise that a described flavour changed the model. For drinks they remember from before, set from_memory.
 With few ratings, offer once to log five or so beers they already know well.
 """
 
@@ -108,7 +109,7 @@ def build(taam: Taam) -> MCPServer:
         recommendation_id: Annotated[int | None, Field(
             description="Closes that follow-up; omit for a drink taam did not recommend")] = None,
         stood_out: Annotated[list[str] | None, Field(description="e.g. bitter, fruity, roasty")] = None,
-        too_much: Annotated[list[str] | None, Field(description="Same words; what was excessive")] = None,
+        too_much: Annotated[list[str] | None, Field(description="Same words; [] if they said nothing was, omit if it never came up")] = None,
         another_now: Annotated[Literal["yes", "no", "one was enough"] | None, Field(
             description="Would they have another right now?")] = None,
         tags: Annotated[list[str] | None, Field(
@@ -118,7 +119,7 @@ def build(taam: Taam) -> MCPServer:
         drunk_at: Annotated[datetime | None, Field(description="ISO time, if not just now")] = None,
     ) -> dict:
         """Save how a drink was. This is what taam learns from; it takes effect immediately."""
-        outcome = Outcome(rating, stood_out or [], too_much or [], another_now, tags or [], notes,
+        outcome = Outcome(rating, stood_out, too_much, another_now, tags or [], notes,
                           from_memory)
         return taam.log(drink.to_drink(), outcome, recommendation_id, drunk_at)
 
