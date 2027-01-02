@@ -65,6 +65,17 @@ def test_a_kind_of_beer_is_not_a_beer() -> None:
         assert facts is not None and facts["name"] == name
 
 
+def test_part_of_a_name_is_enough_only_when_it_is_unambiguous(taam: Taam) -> None:
+    for asked, name in ((("Ugly", "Srigim"), "Srigim The Ugly Beer"), (("Jasmin", "Schnitt"), "Schnitt Tea Party Jasmin Green Tea"),
+                        (("What Was Was", "Shnit"), "Schnitt What Was Was")):
+        facts = beer.local_facts(*asked)
+        assert facts is not None and facts["name"] == name
+    for asked in (("Kapara", "Herzl"), ("Ale", "Alexander"), ("Kapara", "Somewhere Else")):
+        assert beer.local_facts(*asked) is None, asked
+    with pytest.raises(ValueError, match="Herzl Six Percent Kapara"):
+        taam.recommend([Drink("Kapara", "Herzl")])
+
+
 def test_a_lookup_is_kept_and_beats_a_later_guess(taam: Taam) -> None:
     with pytest.raises(ValueError, match="save_beer"):
         taam.recommend([Drink("Desert Fog", "Dune"), *MENU])

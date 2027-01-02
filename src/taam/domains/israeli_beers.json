@@ -112,7 +112,7 @@
    {"name": "BeerBazaar OMG Imperial Stout", "short": ["OMG", "OMG Bourbon", "OMG Sherry", "OMG בורבון", "OMG שרי"], "style": "Stout - American Imperial", "abv": 10.0, "source": "https://beerbazaar.co.il/collections/all"},
    {"name": "BeerBazaar OMG Wheat Wine", "short": ["OMG Wheat Wine", "חיטה חזקה מאד", "חיטה חזקה מאד OMG"], "style": "Wheat Beer - Wheatwine", "abv": 10.0, "source": "https://beerbazaar.co.il/collections/all"}
   ]},
-  {"brewery": "Schnitt", "aliases": ["שניט"], "beers": [
+  {"brewery": "Schnitt", "aliases": ["שניט", "Shnitt", "Shnit", "Schnit"], "beers": [
    {"name": "Schnitt Ale de Provance", "short": ["Lavender Pale Ale", "Ale de Provence"], "style": "Herb and Spice Beer", "abv": 5.4, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
    {"name": "Schnitt Amarillo", "short": [], "style": "Pale Ale - American", "abv": 5.5, "source": "https://beerbazaar.co.il/collections/all"},
    {"name": "Schnitt Double Yellow Haze", "short": [], "style": "IPA - New England", "abv": 7.3, "source": "https://beerbazaar.co.il/collections/all", "unique": true},

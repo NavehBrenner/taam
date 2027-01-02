@@ -201,7 +201,10 @@ class Taam:
                    if d.domain == "beer" and not d.style and self.describe(d).source == "neutral"]
         if unknown:
             # Scoring these would call them "average", which ranks a mystery above a known dud.
-            raise ValueError(f"no style known for: {', '.join(unknown)}. Call again with a style for"
+            listed = {d.name: beer.beers_by(d.name, d.maker) for d in drinks if d.name in unknown}
+            hints = "".join(f" taam's own list from that brewery, in case {name} is one of them:"
+                            f" {', '.join(known)}." for name, known in listed.items() if known)
+            raise ValueError(f"no style known for: {', '.join(unknown)}.{hints} Call again with a style for"
                              " each: search the web for it and save_beer what you find, or pass"
                              " style='unknown' if nothing turns up")
         p = prior()
