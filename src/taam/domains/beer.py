@@ -79,9 +79,13 @@ class Described:
     matched: str | None         # catalog row used, so a wrong match is visible
 
 
+# Apostrophes, geresh and gershayim are spelling noise: ג'מס, ג׳מס and גמס are one brewery.
+_MARKS = str.maketrans("", "", "'`\u2018\u2019\u201c\u201d\"\u05f3\u05f4")
+
+
 def normalise(text: str) -> str:
     folded = text.lower().replace("ö", "o").replace("ä", "a").replace("ü", "u").replace("é", "e")
-    return " ".join(re.findall(r"[a-z0-9.\u0590-\u05ff]+", folded.replace("'", "").replace("-", " ")))
+    return " ".join(re.findall(r"[a-z0-9.\u0590-\u05ff]+", folded.translate(_MARKS).replace("-", " ")))
 
 
 @cache
@@ -89,11 +93,42 @@ def model() -> dict:
     return json.loads((HERE / "beer_model.json").read_text(encoding="utf-8"))
 
 
+# Said on menus around a name, never part of which beer it is.
+_NOISE = {"beer", "brewery", "בירה", "הבירה", "בירת", "מבשלת", "the"}
+
+# Words that name a kind of beer. A name made only of these is not a particular beer.
+_KINDS = {w for alias in STYLE_ALIASES for w in alias.split()} | {
+    "green", "black", "red", "fest", "israeli", "winter", "double", "cream", "hoppy", "modern",
+    "wine", "barley", "rice", "bavarian", "scottish", "oatmeal", "pumpkin", "fruited",
+    "grodziskie", "neipa", "session", "gold", "wild", "helles", "marzen", "dunkel", "בהירה",
+    "כהה", "אדמונית", "לבנה", "בלונד", "בלונדינית", "אמבר", "אייל", "פייל", "לאגר", "סטאוט",
+    "פורטר", "חיטה", "טריפל", "פילס", "פילזנר", "בלגית", "בלאק", "סשן", "דאבל", "דונקל", "מרצן",
+    "סייזון", "בווארית",
+}
+
+
+def _key(text: str) -> frozenset[str]:
+    """Word order does not matter: "IPA שפירא" is "שפירא IPA"."""
+    words = frozenset(normalise(text).split())
+    return words - _NOISE or words
+
+
 @cache
-def _local() -> dict[str, dict]:
-    beers = [b for file in ("common_imports.json", "israeli_beers.json")
-             for b in json.loads((HERE / file).read_text(encoding="utf-8"))["beers"]]
-    return {normalise(alias): b for b in beers for alias in [b["name"], *b["aliases"]]}
+def _local() -> dict[frozenset[str], dict]:
+    """Every spelling of a hand-checked beer -> its facts. First entry wins a clash."""
+    table: dict[frozenset[str], dict] = {}
+    for b in json.loads((HERE / "common_imports.json").read_text(encoding="utf-8"))["beers"]:
+        for alias in [b["name"], *b["aliases"]]:
+            table.setdefault(_key(alias), b)
+    for brewery in json.loads((HERE / "israeli_beers.json").read_text(encoding="utf-8"))["breweries"]:
+        for b in brewery["beers"]:
+            facts = {**b, "maker": brewery["brewery"]}
+            # a short name such as "Blonde" means nothing until the brewery is named too
+            makers = [brewery["brewery"], *brewery["aliases"]]
+            alone = [s for s in b["short"] if b.get("unique") and not _key(s) <= _KINDS]
+            for alias in [b["name"], *alone, *(f"{m} {s}" for m in makers for s in b["short"])]:
+                table.setdefault(_key(alias), facts)
+    return table
 
 
 def resolve_style(text: str | None) -> str | None:
@@ -117,9 +152,9 @@ def resolve_style(text: str | None) -> str | None:
 
 
 def local_facts(name: str, maker: str | None = None) -> dict | None:
-    """Hand-checked local beers and popular imports, by exact normalised name or alias."""
+    """Hand-checked local beers and popular imports, by exact words of a name or alias."""
     table = _local()
-    return table.get(normalise(name)) or table.get(normalise(f"{maker or ''} {name}"))
+    return table.get(_key(f"{maker or ''} {name}")) or table.get(_key(name))
 
 
 @cache
@@ -186,7 +221,8 @@ def describe(name: str, maker: str | None = None, style: str | None = None,
     if facts:
         # the hand-checked entry decides which beer this is; the catalog may still know it
         style, abv = facts["style"], abv or facts["abv"]
-        row = catalog_row(facts["name"], facts["maker"], catalog) if catalog else None
+        known_as = facts.get("catalog", [facts["name"], facts["maker"]])
+        row = catalog_row(known_as[0], known_as[1], catalog) if catalog else None
     resolved = resolve_style(style) or (row[2] if row else None) or resolve_style(name)
     if row:
         abv = abv or row[3]

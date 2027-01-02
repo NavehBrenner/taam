@@ -17,7 +17,7 @@ from typing import Annotated, Literal
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
-from taam.service import FOLLOWUP_MINUTES, Drink, Outcome, Taam
+from taam.service import FOLLOWUP_MINUTES, Drink, Lookup, Outcome, Taam
 from taam.storage import db
 
 INSTRUCTIONS = """\
@@ -33,6 +33,15 @@ Recommending. When they send a menu (photo or text) or ask what to drink:
    `flavour_data` "style-average" means taam only knows the style, not that specific beer.
    Drinks other than beer have no flavour model yet: lean on their own past ratings and notes.
 3. When they say what they ordered, call `choose`.
+
+Looking beers up. taam cannot search the web; you can. When `recommend` refuses a beer with no
+style, or lists `worth_looking_up`, search the web for those beers (all at once, one search each,
+at most about six: the likeliest picks first), then `save_beer` what a page actually says. If a
+ranking already exists, call `recommend` again with `replaces` set to its id. Each beer is only
+ever looked up once. Prefer the brewery's own site, then an Israeli shop or an article; never
+Untappd. Save only what the page states: no ABV from memory, no invented flavours, and for
+`flavours` a few single words, not its sentences. If they are in a hurry, answer from the first
+ranking and look up afterwards. If nothing turns up, say so rather than guess.
 
 Following up — this is how taam learns, so do not skip it. Right after recommending or choosing,
 schedule a message to this conversation for `followup_due` if you have a tool that can (for
@@ -87,9 +96,26 @@ def build(taam: Taam) -> MCPServer:
             description="best: highest expected; safe: avoid unknowns; explore: something new;"
                         " light: up to 5%; strong: from 7%")] = "best",
         occasion: Annotated[str | None, Field(description="Free text, e.g. 'burger, hot day'")] = None,
+        replaces: Annotated[int | None, Field(
+            description="Id of the ranking of this same menu made before a lookup")] = None,
     ) -> dict:
         """Rank a drinks menu for this person and book a follow-up on how it was."""
-        return taam.recommend([d.to_drink() for d in drinks], mood, occasion)
+        return taam.recommend([d.to_drink() for d in drinks], mood, occasion, replaces)
+
+    @server.tool()
+    @explained
+    def save_beer(
+        name: Annotated[str, Field(description="Spelled as you will pass it to `recommend`")],
+        style: Annotated[str, Field(description="As the page says, e.g. 'West Coast IPA'")],
+        source: Annotated[str, Field(description="URL of the page, or 'label'")],
+        maker: Annotated[str | None, Field(description="Brewery")] = None,
+        abv: Annotated[float | None, Field(ge=0, le=25, description="Only if the page states it")] = None,
+        ibu: Annotated[float | None, Field(ge=0, le=200)] = None,
+        flavours: Annotated[list[Annotated[str, Field(max_length=25)]] | None, Field(
+            max_length=8, description="Single words, e.g. citrus, roasty. Kept as a note, not ranked")] = None,
+    ) -> dict:
+        """Permanently save facts about a beer you looked up on the web."""
+        return taam.save_beer(Lookup(name, style, source, maker, abv, ibu, flavours or []))
 
     @server.tool()
     @explained

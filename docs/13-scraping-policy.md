@@ -184,6 +184,8 @@ between a portfolio project and a liability.
 | ~~Untappd API~~ | **no — 24h purge** | no | required | ❌ **access closed, DE-002** |
 | Open Food Facts | yes — ODbL | yes, share-alike | required | ✅ *(barcodes only)* |
 | Brewery's own website | facts yes; **prose is theirs** | **no — keep the vector, not the text** | courtesy | ✅ |
+| Israeli shops, guides and press (Beer Bazaar, keg-me, drink2, …) | facts yes; prose theirs | **no** — name, style, ABV only, with the page's URL per row | the URL | ✅ NVB-116, by hand |
+| A page Claude finds for one unknown beer (`save_beer`) | facts yes, in the user's own DB | never leaves it | the URL is stored | ✅ NVB-116 |
 | Scotch whisky 86×12 set | yes | per source | cite | ☐ |
 | Label OCR / manual entry | ours | ours | n/a | ✅ |
 

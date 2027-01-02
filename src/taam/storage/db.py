@@ -145,10 +145,14 @@ def find_or_create_item(con: sqlite3.Connection, name: str, **fields: object) ->
 
 
 def same_name_item(con: sqlite3.Connection, name: str, maker: str | None) -> int | None:
-    """An item with this name where one side never said who made it."""
-    wanted = identity_key(name, None)
+    """An item with this name, unless both sides name a maker and the makers differ.
+
+    "Negev" and "Negev Brewery" are one maker: menus and web pages rarely agree.
+    """
+    wanted, asked = identity_key(name, None), identity_key(maker, None) if maker else ""
     for r in con.execute("SELECT id, name, maker FROM item"):
-        if identity_key(r["name"], None) == wanted and not (maker and r["maker"]):
+        known = identity_key(r["maker"], None) if r["maker"] else ""
+        if identity_key(r["name"], None) == wanted and (asked in known or known in asked):
             return int(r["id"])
     return None
 

@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from taam.domains import beer
 from taam.recommend.rank import MOODS, chance_better, drivers, rank
-from taam.service import Drink, Outcome, Taam
+from taam.service import Drink, Lookup, Outcome, Taam
 from taam.storage import db
 
 MENU = [Drink("Goldstar"), Drink("Maccabee"), Drink("House IPA", style="IPA", abv=6.2),
@@ -35,12 +35,69 @@ def test_every_style_alias_points_at_a_fitted_style() -> None:
 
 
 def test_shipped_tables_agree_with_the_model() -> None:
-    for file in ("common_imports.json", "israeli_beers.json"):
-        for b in json.loads((beer.HERE / file).read_text(encoding="utf-8"))["beers"]:
-            assert b["style"] in beer.model()["styles"], b["name"]
-            for alias in [b["name"], *b["aliases"]]:
-                facts = beer.local_facts(alias)
-                assert facts is not None and facts["name"] == b["name"], alias
+    imports = json.loads((beer.HERE / "common_imports.json").read_text(encoding="utf-8"))["beers"]
+    for b in imports:
+        assert b["style"] in beer.model()["styles"], b["name"]
+        for alias in [b["name"], *b["aliases"]]:
+            facts = beer.local_facts(alias)
+            assert facts is not None and facts["name"] == b["name"], alias
+
+
+def test_every_local_beer_is_found_by_every_name_it_has() -> None:
+    """Also proves no two beers share a spelling, since the loser would resolve to the winner."""
+    local = json.loads((beer.HERE / "israeli_beers.json").read_text(encoding="utf-8"))["breweries"]
+    for brewery in local:
+        for b in brewery["beers"]:
+            assert b["style"] in beer.model()["styles"] and b["source"].startswith("http"), b["name"]
+            for short in b["short"]:
+                for maker in [brewery["brewery"], *brewery["aliases"]]:
+                    for asked in ((short, maker), (f"{maker} {short}", None), (f"{short} {maker}", None)):
+                        facts = beer.local_facts(*asked)
+                        assert facts is not None and facts["name"] == b["name"], asked
+
+
+def test_a_kind_of_beer_is_not_a_beer() -> None:
+    for generic in ("IPA", "Double IPA", "Stout", "חיטה", "Black IPA", "Wheat"):
+        assert beer.local_facts(generic) is None, generic
+    for asked, name in (("ג׳מס 8.8", "Jem's 8.8"), ("הבירה המכוערת", "Srigim The Ugly Beer"),
+                        ("IPA שפירא", "Shapiro IPA"), ("בינדי", "BeerBazaar Bindi")):
+        facts = beer.local_facts(asked)
+        assert facts is not None and facts["name"] == name
+
+
+def test_a_lookup_is_kept_and_beats_a_later_guess(taam: Taam) -> None:
+    with pytest.raises(ValueError, match="save_beer"):
+        taam.recommend([Drink("Desert Fog", "Dune"), *MENU])
+    page = "https://dune.example/fog"
+    taam.save_beer(Lookup("Desert Fog", "gueuze", page, "Dune Brewery", 7.1, flavours=["lemon"]))
+    line = next(r for r in taam.recommend([Drink("Desert Fog", "Dune", "stout"), *MENU])["ranking"]
+                if r["name"] == "Desert Fog")
+    assert line["style_used"] == "Lambic - Gueuze" and line["abv"] == 7.1
+    assert line["looked_up_at"] == page and line["described_as"] == "lemon"
+    with db.connect(taam.db_path) as con:
+        assert con.execute("SELECT COUNT(*) FROM item WHERE name = 'Desert Fog'").fetchone()[0] == 1
+
+
+def test_worth_looking_up_and_replacing_a_ranking(taam: Taam) -> None:
+    menu = [*MENU, Drink("Night Shift", style="porter")]
+    first = taam.recommend(menu)
+    assert first["worth_looking_up"] == ["House Weiss", "Night Shift"]       # the two with no ABV
+    taam.save_beer(Lookup("Night Shift", "baltic porter", "label", abv=8.5))
+    second = taam.recommend(menu, replaces=first["recommendation_id"])
+    assert second["worth_looking_up"] == ["House Weiss"]
+    assert [p["recommendation_id"] for p in taam.pending()] == [second["recommendation_id"]]
+    taam.choose(second["recommendation_id"], "Night Shift")
+    with pytest.raises(ValueError, match="already acted on"):
+        taam.recommend(menu, replaces=second["recommendation_id"])
+
+
+def test_a_lookup_needs_a_real_source_and_style(taam: Taam) -> None:
+    for source in ("https://untappd.com/b/x/1", "https://www.untappd.com/b/x/1", "I remember it"):
+        with pytest.raises(ValueError, match="source"):
+            taam.save_beer(Lookup("X", "IPA", source))
+    with pytest.raises(ValueError, match="closest known"):
+        taam.save_beer(Lookup("X", "zzz pale", "label"))
+    assert taam.save_beer(Lookup("Goldstar", "IPA", "label"))["saved"] is False
 
 
 def test_hebrew_names_resolve_and_stay_distinct(taam: Taam) -> None:

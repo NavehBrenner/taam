@@ -15,6 +15,7 @@ menu photo ─► Claude reads it ─► recommend ─► pick + runner-up
 | Tool | For |
 |---|---|
 | `recommend` | rank a whole menu; moods `best` `safe` `explore` `light` `strong` |
+| `save_beer` | keep style, ABV and source for a beer Claude looked up on the web |
 | `choose` | record the order and set the follow-up time |
 | `log_drink` | a rating, plus optional answers; also for remembered beers |
 | `pending_followups`, `dismiss_followup` | outcomes not logged yet |
@@ -43,6 +44,17 @@ MCP servers › Edit config, then quit and reopen the app. From Windows into WSL
 
 The per-beer catalog is optional and lives next to the database, in
 `processed/catalog.db`; `docs/05-data-sources.md` says how to build it.
+
+## Beers taam does not know
+
+taam has no web access; Claude does. `recommend` refuses a beer with no style, and
+lists under `worth_looking_up` those missing an ABV or a usable style. Claude
+searches, calls `save_beer`, and ranks again with `replaces` so the first ranking
+leaves no stray follow-up. The lookup is stored in the `item` row (`source = 'web'`,
+`source_id` = URL) and beats any later guess. The built-in list beats both.
+
+Words describing flavour are kept as a note for Claude and **do not affect the
+ranking**: turning prose into numbers is what CLAUDE.md rule 4 guards.
 
 ## Limits
 
