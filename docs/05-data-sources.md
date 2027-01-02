@@ -285,3 +285,24 @@ can eat. Its value here is clean terms and clean identifiers, not information.
   regressor has no text to eat for local beers, and D-002 option B cannot run on
   them at all. See D-004 and the register in `docs/13-scraping-policy.md` §11.
 - Is there any legitimate source for local availability? Currently: no.
+
+## Local model data (NVB-115)
+
+### `raw/reviews_small.csv.gz` — needed for `scripts/build_model.py`
+Kaggle: <https://www.kaggle.com/datasets/rdoume/beerreviews>. 1.59M BeerAdvocate
+reviews, 1996–2012, **no licence stated** — so nothing per-beer derived from it is
+committed. Downloads anonymously, like the Beer Profile set.
+
+```bash
+curl -L -o /tmp/reviews.zip "https://www.kaggle.com/api/v1/datasets/download/rdoume/beerreviews"
+unzip -o /tmp/reviews.zip -d /tmp && python - <<'PY'
+import pandas as pd
+pd.read_csv("/tmp/beer_reviews.csv", usecols=[
+    "review_time", "review_overall", "review_profilename", "beer_style", "beer_name",
+    "beer_abv", "brewery_name", "beer_beerid"]).to_csv("data/raw/reviews_small.csv.gz", index=False)
+PY
+python scripts/build_model.py --evaluate --write
+```
+
+`--write` produces `processed/catalog.db` (22,567 beers; the server works without
+it, on style averages) and the shipped `src/taam/domains/beer_model.json`.

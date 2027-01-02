@@ -6,6 +6,7 @@ scikit-learn
 matplotlib
 requests
 python-dotenv
+mcp>=2.4,<3
 
 # optional, only if the profiler moves off TF-IDF onto a sentence encoder.
 # M0 uses TF-IDF deliberately (docs/06): no model download, fully deterministic.

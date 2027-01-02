@@ -163,6 +163,12 @@ early*, including context you cannot yet use. There is no way to backfill it.
 
 ---
 
+> **NVB-115 (2026-12-31) cut a vertical slice through M3–M6:** the preference model
+> with its population prior, M4's evaluation on 1,000 other drinkers, menu
+> ranking, moods 1 and 3, and an MCP server with follow-ups. **M4's kill
+> criterion did not fire on them. It is still open for Naveh**, who has logged
+> nothing yet, and only he can close it.
+
 ## M3 — Preference model v1
 
 1. Implement the decomposition: `α·community + w·profile + b`.

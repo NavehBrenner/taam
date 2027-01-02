@@ -80,9 +80,10 @@ docs/11  Multi-domain extension
 docs/12  Prior art
 docs/13  Source terms and scraping policy  <- read before writing an adapter
 docs/14  Working on this repo (Linear -> branch -> PR, and the checks)
+docs/15  The MCP server: install, use, limits
 docs/adr Architecture decision records (currently: none accepted)
 
-src/taam/           Mostly a skeleton; storage/ is real.
+src/taam/           service.py is the loop; mcp_server.py exposes it to Claude.
   domains/          Per-domain descriptor vocabularies
   catalog/          Item ingest and normalisation
   profiler/         Item -> profile vector
@@ -107,6 +108,9 @@ ln -sf ../../scripts/pre-commit .git/hooks/pre-commit   # data guard, do this on
 # log a beer — do this from day one, it cannot be backfilled:
 python scripts/checkin.py
 python scripts/checkin.py --list
+
+# or use it from Claude: see docs/15-mcp-server.md
+taam-mcp --help
 
 # prove the M0 harness works (synthetic data, no download):
 python tests/test_m0_harness.py
@@ -137,8 +141,8 @@ Every source in this project can be named in public, which is deliberate:
 
 | Used for | Source | Terms |
 |---|---|---|
-| Profiler training labels | Kaggle Beer Profile and Ratings | dataset licence |
-| Population prior | BeerAdvocate / RateBeer dumps (UCSD) | research use, cited |
+| Profiler training labels | Kaggle Beer Profile and Ratings (ruthgn) | CC BY 4.0 |
+| Population prior, community scores | BeerAdvocate reviews 1996–2012 (Kaggle `rdoume/beerreviews`) | no licence stated: only aggregates ship, per-beer rows stay local |
 | Permanent catalog | catalog.beer | **CC BY 4.0**, verified NVB-78 — permanent retention, attribution required |
 | Local beers | the bottle label, and hand entry via `scripts/checkin.py` | ours |
 | Local descriptions | brewery sites' own tasting notes | first-party, by hand |

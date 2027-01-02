@@ -1,0 +1,14 @@
+{
+ "_note": "Facts only (name, style, ABV), hand-entered 2026-12-31 from the page in `source`. Style is mapped to the model's taxonomy by hand. No prose copied (docs/13).",
+ "beers": [
+  {"name": "Goldstar", "maker": "Tempo", "aliases": ["גולדסטאר", "Gold Star", "Goldstar Dark Lager"], "style": "Lager - Munich Dunkel", "abv": 4.9, "source": "https://he.wikipedia.org/wiki/גולדסטאר"},
+  {"name": "Goldstar Unfiltered", "maker": "Tempo", "aliases": ["גולדסטאר לא מסוננת", "גולדסטאר אנפילטרד"], "style": "Lager - Kellerbier / Zwickelbier", "abv": 4.9, "source": "https://www.ynet.co.il/articles/0,7340,L-4366878,00.html"},
+  {"name": "Maccabee", "maker": "Tempo", "aliases": ["מכבי", "Maccabi", "Macabi", "Maccabee Lager"], "style": "Lager - European Pale", "abv": 5.0, "source": "https://finance.walla.co.il/item/3428515"},
+  {"name": "Maccabee 7.9", "maker": "Tempo", "aliases": ["מכבי 7.9", "Maccabi 7.9"], "style": "Lager - European Strong", "abv": 7.9, "source": "https://finance.walla.co.il/item/3428515"},
+  {"name": "Shapiro Stout", "maker": "Shapiro", "aliases": ["שפירא סטאוט", "Shapiro Oatmeal Stout"], "style": "Stout - Oatmeal", "abv": 5.2, "source": "https://tlvbeaches.com/israeli-beer/"},
+  {"name": "Shapiro Wheat", "maker": "Shapiro", "aliases": ["שפירא חיטה"], "style": "Wheat Beer - Hefeweizen", "abv": 5.2, "source": "https://m.ynet.co.il/Articles/4366878"},
+  {"name": "Negev Porter Alon", "maker": "Negev", "aliases": ["נגב פורטר אלון", "Porter Alon"], "style": "Porter - American", "abv": 5.0, "source": "https://www.israelhayom.co.il/article/179099"},
+  {"name": "Negev Passiflora", "maker": "Negev", "aliases": ["נגב פסיפלורה", "Negev Passionfruit"], "style": "Fruit and Field Beer", "abv": 4.9, "source": "https://www.israelhayom.co.il/article/179099"},
+  {"name": "Alexander Green", "maker": "Alexander", "aliases": ["אלכסנדר גרין"], "style": "IPA - American", "abv": 6.0, "source": "https://m.ynet.co.il/Articles/4366878"}
+ ]
+}

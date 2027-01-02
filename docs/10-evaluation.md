@@ -6,6 +6,52 @@ tells us whether the plan worked.
 > **Rule:** a modelling claim without a baseline is not a claim. Most hobby
 > recommender projects skip this step and quietly lose to a one-line heuristic.
 
+## Results on other people (NVB-115, 2026-12-31)
+
+`python scripts/build_model.py --evaluate`. 1,000 drinkers held out of the prior
+fit; temporal split; the exam is each person's ratings 51–80. 1–5 scale, so
+multiply by 2.5 for the 0–10 scale. Brackets are 95% bootstrap intervals over
+people.
+
+**Beer known to the catalog** (own community score, usually own profile):
+
+| N | MAE: B0 | B1 community | B2 own style avg | no-prior ridge | **model** | ρ: B1 | B2 | **model** |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0.543 | 0.457 | 0.543 | 0.543 | **0.458** | 0.436 | 0.000 | **0.435** |
+| 10 | 0.534 | 0.457 | 0.556 | 0.553 | **0.448** | 0.436 | 0.048 | **0.442** |
+| 50 | 0.517 | 0.457 | 0.559 | 0.493 | **0.439** | 0.436 | 0.113 | **0.449** |
+
+**Only style and ABV known** — the usual case for an Israeli craft beer:
+
+| N | MAE: B1 | B2 | **model** | ρ: B1 | B2 | **model** |
+|---|---|---|---|---|---|---|
+| 0 | 0.495 | 0.543 | **0.500** | 0.226 | 0.000 | **0.226** |
+| 10 | 0.495 | 0.556 | **0.490** | 0.226 | 0.048 | **0.243** |
+| 50 | 0.495 | 0.559 | **0.484** | 0.226 | 0.113 | **0.260** |
+
+**Picking one beer from a menu of 8**, mean rating of the pick (random 3.811,
+perfect hindsight 4.558):
+
+| | N = 0 | N = 10 | N = 50 | model − crowd at N = 50 |
+|---|---|---|---|---|
+| known beers | 4.171 | 4.181 | 4.187 | +0.016 [+0.007, +0.025] |
+| style and ABV only | 3.970 | 3.987 | 4.004 | +0.034 [+0.018, +0.050] |
+
+Three readings:
+
+1. **B2 is not the bar for these people; the crowd is.** Style-average of past
+   ratings loses at every N up to 50 (kill criterion not fired). That reverses
+   this document's expectation, at least for reviewers who sample widely and
+   rarely rate a style twice.
+2. **Crossover against the crowd is around N = 3–10, and what lies beyond it is
+   small**: 4% lower MAE at N = 50. Most of what a rating system can know about
+   a stranger's next beer, the crowd already knew.
+3. **Calibration**: 1σ bands cover 75–76% (known) and 70–71% (cold). Slightly too
+   wide on known beers; honest on the hard ones.
+
+**None of this is Naveh.** These are 1996–2012 beer enthusiasts. How far he sits
+from them is unknown until he logs, and `palate` reports his own scorecard.
+
 ## The baselines
 
 Every model result is reported against all three.
@@ -66,6 +112,15 @@ If your test–retest MAE is 0.8 rating points, then a model achieving 0.9 is
 close to the maximum achievable and calling it "not very good" is a
 misunderstanding. **Establish this number early** — it reframes every result that
 follows, and without it there is no way to tell a bad model from a hard problem.
+
+**Measured on other people (NVB-115):** 11,636 times someone in the BeerAdvocate
+dump rated the same beer twice, more than 30 days apart. MAE between the two
+ratings is **0.446** on the 1–5 scale (r = 0.519, noise variance 0.219 — about
+±1.2 on the 0–10 scale). The model's 0.439 is error against a *single* noisy
+rating, so the two are comparable and the known-beer numbers above are **close
+to the ceiling**. A caveat: people may re-rate precisely because they changed
+their mind, which would overstate the noise. It is also an answer for *user
+ratings*; the descriptor-label noise NVB-84 asks about is still open.
 
 ## Profiler evaluation (separate, and prior)
 

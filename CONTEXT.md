@@ -136,6 +136,12 @@ TF-IDF?) and NVB-84 (how much of the within-style residual is label noise, i.e.
 unlearnable by anyone?). The second is the missing denominator for every number
 above — including M1's, whose components are built from the same labels.
 
+**The loop runs end to end (2026-12-31, NVB-115).** An MCP server
+(`docs/15-mcp-server.md`) ranks a menu, books a follow-up and learns from the
+answer. On 1,000 held-out reviewers the population prior carries it: it beats
+own-style average easily and the crowd's score only slightly. What is missing is
+Naveh's own ratings.
+
 ## Status
 
 **M0, M1 and NVB-96 are run; M2 logging is live.** One decision made

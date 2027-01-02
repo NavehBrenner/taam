@@ -1,1 +1,1 @@
-"""See docs/03-architecture.md. Not implemented — project is in design phase."""
+"""Ranking and moods. See `rank.py` and docs/08-mood-and-context.md."""
