@@ -312,7 +312,7 @@ it, on style averages) and the shipped `src/taam/domains/beer_model.json`.
 `src/taam/domains/israeli_beers.json`: **197 beers from 26 breweries** (Israeli,
 plus Taybeh and Birzeit), up from 9 beers. Name, Hebrew and English short names,
 style, ABV and the page each came from. Read by hand from brewery sites, shops and
-press; no scraper, nothing from Untappd or RateBeer. 9 rows have no ABV because
+press; no scraper, nothing from Untappd or RateBeer. 10 rows have no ABV because
 their page gives none.
 
 - **It is heavy on one shop.** Most BeerBazaar, Schnitt, Herzl and Malka rows come
