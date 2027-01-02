@@ -82,6 +82,7 @@ def test_worth_looking_up_and_replacing_a_ranking(taam: Taam) -> None:
     menu = [*MENU, Drink("Night Shift", style="porter")]
     first = taam.recommend(menu)
     assert first["worth_looking_up"] == ["House Weiss", "Night Shift"]       # the two with no ABV
+    assert f"replaces={first['recommendation_id']}" in first["next_step"]
     taam.save_beer(Lookup("Night Shift", "baltic porter", "label", abv=8.5))
     second = taam.recommend(menu, replaces=first["recommendation_id"])
     assert second["worth_looking_up"] == ["House Weiss"]
@@ -98,6 +99,13 @@ def test_a_lookup_needs_a_real_source_and_style(taam: Taam) -> None:
     with pytest.raises(ValueError, match="closest known"):
         taam.save_beer(Lookup("X", "zzz pale", "label"))
     assert taam.save_beer(Lookup("Goldstar", "IPA", "label"))["saved"] is False
+
+
+def test_built_in_facts_beat_what_was_passed(taam: Taam) -> None:
+    line = taam.recommend([Drink("What Was Was", "Schnitt", "unknown")])["ranking"][0]
+    assert line["style_used"] == "IPA - New England"
+    with db.connect(taam.db_path) as con:
+        assert con.execute("SELECT style FROM item").fetchone()["style"] == "IPA - New England"
 
 
 def test_hebrew_names_resolve_and_stay_distinct(taam: Taam) -> None:

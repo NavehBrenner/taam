@@ -164,8 +164,8 @@ class Taam:
             con, name, maker=maker, domain=d.domain, source="menu", retrieved_at=_stamp(now()))
         con.execute("UPDATE item SET maker = COALESCE(maker, ?), style = COALESCE(style, ?),"
                     " abv = COALESCE(abv, ?) WHERE id = ?",
-                    (maker, d.style or (facts or {}).get("style"),
-                     d.abv or (facts or {}).get("abv"), item))
+                    (maker, (facts or {}).get("style") or d.style,
+                     (facts or {}).get("abv") or d.abv, item))
         return item
 
     def _history(self, con: sqlite3.Connection, domain: str) -> tuple[Ratings, list[sqlite3.Row]]:
@@ -257,6 +257,10 @@ class Taam:
                     and (d.abv is None or s.style is None)]
             if thin:
                 result["worth_looking_up"] = thin
+                result["next_step"] = (
+                    f"Search the web for: {', '.join(thin)}. save_beer what a page states, then call"
+                    f" recommend again with the same drinks and replaces={rec}. The other drinks are"
+                    " known already; do not search for them.")
             if len(order) > 1:
                 a, b = order[0].index, order[1].index
                 result["chance_top_beats_second"] = round(
