@@ -257,10 +257,12 @@ class Taam:
                     and (d.abv is None or s.style is None)]
             if thin:
                 result["worth_looking_up"] = thin
-                result["next_step"] = (
-                    f"Search the web for: {', '.join(thin)}. save_beer what a page states, then call"
+                # first key, so it is read before there is a ranking to answer from
+                result = {"next_step": (
+                    f"Not ready to answer yet. Search the web for: {', '.join(thin)}. save_beer what a page states, then call"
                     f" recommend again with the same drinks and replaces={rec}. The other drinks are"
-                    " known already; do not search for them.")
+                    " known already; do not search for them. If nothing turns up, answer from this"
+                    " ranking and say that beer could not be checked."), **result}
             if len(order) > 1:
                 a, b = order[0].index, order[1].index
                 result["chance_top_beats_second"] = round(
