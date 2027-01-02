@@ -306,3 +306,26 @@ python scripts/build_model.py --evaluate --write
 
 `--write` produces `processed/catalog.db` (22,567 beers; the server works without
 it, on style averages) and the shipped `src/taam/domains/beer_model.json`.
+
+## Local beers and lookups (NVB-116, 2027-01-02)
+
+`src/taam/domains/israeli_beers.json`: **197 beers from 26 breweries** (Israeli,
+plus Taybeh and Birzeit), up from 9 beers. Name, Hebrew and English short names,
+style, ABV and the page each came from. Read by hand from brewery sites, shops and
+press; no scraper, nothing from Untappd or RateBeer. 9 rows have no ABV because
+their page gives none.
+
+- **It is heavy on one shop.** Most BeerBazaar, Schnitt, Herzl and Malka rows come
+  from Beer Bazaar's shop page, including sold-out specials.
+- **Styles are mapped by hand** and some are judgement calls: Alexander Ambrée ->
+  bière de garde, Malka Hindi -> English IPA, Jem's 8.8 -> Belgian strong pale.
+- **Left out for lack of a stated style:** Alexander Blazer, BeerBazaar's ICONS
+  series, Barzel's beers, Goldstar Light and Wild Batch.
+- Goldstar, Maccabee and two Taybeh beers now find their crowd score in the
+  catalog, where they sit under older names.
+
+**This buys style and ABV, not flavour.** A listed beer is still ranked as its
+style's average. The gain is fewer wrong styles and no lookup at the bar.
+
+For anything else, Claude searches the web and `save_beer` stores what the page
+says in the user's own database, with its URL, once.

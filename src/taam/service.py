@@ -8,12 +8,14 @@ linear solve — so there is no trained state that can go stale or be lost.
 
 from __future__ import annotations
 
+import difflib
 import json
 import pathlib
 import sqlite3
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
+from urllib.parse import urlsplit
 
 import numpy as np
 from taam.domains import beer, other
@@ -51,6 +53,35 @@ class Outcome:
     tags: list[str] = field(default_factory=list)
     notes: str | None = None
     from_memory: bool = False
+
+
+@dataclass
+class Lookup:
+    """Facts about one beer, read from somewhere that can be named."""
+
+    name: str
+    style: str
+    source: str                 # a page's URL, or "label"
+    maker: str | None = None
+    abv: float | None = None
+    ibu: float | None = None
+    flavours: list[str] = field(default_factory=list)
+
+
+# docs/13: closed to us (DE-002), so its pages are not a source either.
+REFUSED_SOURCES = ("untappd.com",)
+
+
+def _checked_source(source: str) -> str:
+    if source == "label":
+        return source
+    url = urlsplit(source)
+    if url.scheme not in ("http", "https") or not url.hostname:
+        raise ValueError("source must be the page's full URL, or 'label' if read off the bottle")
+    if any(url.hostname == h or url.hostname.endswith(f".{h}") for h in REFUSED_SOURCES):
+        raise ValueError(f"{url.hostname} is not an allowed source (docs/13); use the brewery's"
+                         " own site, a shop or an article")
+    return source
 
 
 def to_model(rating: float) -> float:
@@ -96,6 +127,35 @@ class Taam:
             return beer.describe(d.name, d.maker, d.style, d.abv, self.catalog)
         return other.describe(d.name, d.domain, d.style, d.abv, len(_axes()))
 
+    def _known(self, con: sqlite3.Connection, d: Drink) -> Drink:
+        """The drink with facts from an earlier lookup, which beat a fresh guess."""
+        found = db.same_name_item(con, d.name, d.maker)
+        row = con.execute("SELECT maker, style, abv FROM item WHERE id = ? AND domain = ?"
+                          " AND source = 'web'", (found, d.domain)).fetchone()
+        if row is None:
+            return d
+        return replace(d, maker=d.maker or row["maker"], style=row["style"], abv=row["abv"] or d.abv)
+
+    def save_beer(self, found: Lookup) -> dict:
+        """Keep looked-up facts for good, so a beer is searched for once."""
+        source = _checked_source(found.source)
+        style = beer.resolve_style(found.style)
+        if style is None:
+            near = difflib.get_close_matches(found.style, beer.model()["styles"], n=4, cutoff=0.3)
+            raise ValueError(f"unknown style {found.style!r}; closest known: {', '.join(near)}")
+        if (facts := beer.local_facts(found.name, found.maker)) is not None:
+            return {"name": facts["name"], "saved": False, "reason": "already in the built-in list",
+                    "style": facts["style"], "abv": facts["abv"]}
+        with self._open() as con:
+            item = self._item(con, Drink(found.name, found.maker, found.style, found.abv))
+            con.execute(
+                "UPDATE item SET style = ?, abv = COALESCE(?, abv), ibu = COALESCE(?, ibu),"
+                " description = COALESCE(?, description), source = 'web', source_id = ?,"
+                " retrieved_at = ? WHERE id = ?",
+                (found.style, found.abv, found.ibu, ", ".join(found.flavours) or None, source,
+                 _stamp(now()), item))
+        return {"name": found.name, "saved": True, "style": style, "abv": found.abv}
+
     def _item(self, con: sqlite3.Connection, d: Drink) -> int:
         """Find or create, filling in facts learned since. Never overwrites a known fact."""
         facts = beer.local_facts(d.name, d.maker) if d.domain == "beer" else None
@@ -126,20 +186,28 @@ class Taam:
     # -- recommending ------------------------------------------------------
 
     def recommend(self, drinks: Sequence[Drink], mood: str = "best",
-                  occasion: str | None = None) -> dict:
-        """Rank a menu, remember the ranking, and book a follow-up."""
+                  occasion: str | None = None, replaces: int | None = None) -> dict:
+        """Rank a menu, remember the ranking, and book a follow-up.
+
+        `replaces` drops an earlier ranking of the same menu, made before a lookup.
+        """
         if not drinks:
             raise ValueError("no drinks given: read the menu first and pass every line on it")
         if mood not in MOODS:
             raise ValueError(f"unknown mood {mood!r}; use one of {', '.join(MOODS)}")
+        with self._open() as con:
+            drinks = [self._known(con, d) for d in drinks]
         unknown = [d.name for d in drinks
                    if d.domain == "beer" and not d.style and self.describe(d).source == "neutral"]
         if unknown:
             # Scoring these would call them "average", which ranks a mystery above a known dud.
             raise ValueError(f"no style known for: {', '.join(unknown)}. Call again with a style for"
-                             " each (look it up if needed), or style='unknown' if it cannot be found")
+                             " each: search the web for it and save_beer what you find, or pass"
+                             " style='unknown' if nothing turns up")
         p = prior()
         with self._open() as con:
+            if replaces is not None:
+                self._drop(con, replaces)
             by_item: dict[int, Drink] = {}
             for d in drinks:
                 by_item.setdefault(self._item(con, d), d)
@@ -172,11 +240,23 @@ class Taam:
                 out.append(self._line(position, d, s, mean[i], sd[i], r.off_mood, ids[i],
                                       past[d.domain],
                                       drivers(theta[d.domain], s.x, peers.mean(axis=0), _axes())))
+            lookups = {r["id"]: r for r in con.execute(
+                "SELECT id, source_id, description FROM item WHERE source = 'web'")}
+            for line, r in zip(out, order, strict=True):
+                if (row := lookups.get(ids[r.index])) is not None:
+                    line["looked_up_at"] = row["source_id"]
+                    if row["description"]:
+                        line["described_as"] = row["description"]
             result: dict = {
                 "recommendation_id": rec, "mood": mood, "ranking": out,
                 "ratings_learned_from": sum(len(v) for v in past.values()),
                 "followup_due": _stamp(when + timedelta(minutes=FOLLOWUP_MINUTES)),
             }
+            thin = [d.name for i, (d, s) in enumerate(zip(menu, seen, strict=True))
+                    if d.domain == "beer" and not s.matched and ids[i] not in lookups
+                    and (d.abv is None or s.style is None)]
+            if thin:
+                result["worth_looking_up"] = thin
             if len(order) > 1:
                 a, b = order[0].index, order[1].index
                 result["chance_top_beats_second"] = round(
@@ -247,6 +327,14 @@ class Taam:
                             "chosen": r["chosen"], "top_offered": offered})
         return out
 
+    def _drop(self, con: sqlite3.Connection, rec_id: int) -> None:
+        rec = self._recommendation(con, rec_id)
+        if rec["status"] != "open" or rec["chosen_item"] is not None:
+            raise ValueError(f"recommendation #{rec_id} was already acted on; rank again without"
+                             " `replaces`")
+        con.execute("DELETE FROM recommendation_item WHERE recommendation_id = ?", (rec_id,))
+        con.execute("DELETE FROM recommendation WHERE id = ?", (rec_id,))
+
     def dismiss(self, recommendation_id: int) -> dict:
         with self._open() as con:
             rec = self._recommendation(con, recommendation_id)
@@ -303,8 +391,9 @@ class Taam:
 
     def expected(self, drink: Drink) -> float:
         """Prediction before the rating is known. Show it after they rate, never before."""
-        s = self.describe(drink)
         with self._open() as con:
+            drink = self._known(con, drink)
+            s = self.describe(drink)
             history, _ = self._history(con, drink.domain)
             item = db.same_name_item(con, drink.name, drink.maker)
         got = predict(prior(), history, s.x[None, :], [s.group], [str(item or "")])

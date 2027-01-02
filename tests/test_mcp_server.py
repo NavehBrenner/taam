@@ -13,7 +13,7 @@ from mcp.client.stdio import stdio_client
 from mcp.types import CallToolResult, TextContent
 
 TOOLS = {"recommend", "choose", "log_drink", "pending_followups", "dismiss_followup", "palate",
-         "drink_history", "amend_drink"}
+         "drink_history", "amend_drink", "save_beer"}
 
 
 def _text(result: CallToolResult) -> str:
@@ -45,6 +45,9 @@ async def _conversation(db_path: pathlib.Path) -> None:
         assert (await call("palate"))["followed_recommendations"]["count"] == 1
 
         refused = await client.call_tool("recommend", {"drinks": [{"name": "Mystery"}]})
+        saved = await call("save_beer", name="Mystery", style="saison", source="label", abv=6)
+        assert saved["saved"]
+        assert not (await client.call_tool("recommend", {"drinks": [{"name": "Mystery"}]})).is_error
         assert refused.is_error and "no style known" in _text(refused)
 
 

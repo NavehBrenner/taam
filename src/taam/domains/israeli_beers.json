@@ -1,14 +1,254 @@
 {
- "_note": "Facts only (name, style, ABV), hand-entered 2026-12-31 from the page in `source`. Style is mapped to the model's taxonomy by hand. No prose copied (docs/13).",
- "beers": [
-  {"name": "Goldstar", "maker": "Tempo", "aliases": ["גולדסטאר", "Gold Star", "Goldstar Dark Lager"], "style": "Lager - Munich Dunkel", "abv": 4.9, "source": "https://he.wikipedia.org/wiki/גולדסטאר"},
-  {"name": "Goldstar Unfiltered", "maker": "Tempo", "aliases": ["גולדסטאר לא מסוננת", "גולדסטאר אנפילטרד"], "style": "Lager - Kellerbier / Zwickelbier", "abv": 4.9, "source": "https://www.ynet.co.il/articles/0,7340,L-4366878,00.html"},
-  {"name": "Maccabee", "maker": "Tempo", "aliases": ["מכבי", "Maccabi", "Macabi", "Maccabee Lager"], "style": "Lager - European Pale", "abv": 5.0, "source": "https://finance.walla.co.il/item/3428515"},
-  {"name": "Maccabee 7.9", "maker": "Tempo", "aliases": ["מכבי 7.9", "Maccabi 7.9"], "style": "Lager - European Strong", "abv": 7.9, "source": "https://finance.walla.co.il/item/3428515"},
-  {"name": "Shapiro Stout", "maker": "Shapiro", "aliases": ["שפירא סטאוט", "Shapiro Oatmeal Stout"], "style": "Stout - Oatmeal", "abv": 5.2, "source": "https://tlvbeaches.com/israeli-beer/"},
-  {"name": "Shapiro Wheat", "maker": "Shapiro", "aliases": ["שפירא חיטה"], "style": "Wheat Beer - Hefeweizen", "abv": 5.2, "source": "https://m.ynet.co.il/Articles/4366878"},
-  {"name": "Negev Porter Alon", "maker": "Negev", "aliases": ["נגב פורטר אלון", "Porter Alon"], "style": "Porter - American", "abv": 5.0, "source": "https://www.israelhayom.co.il/article/179099"},
-  {"name": "Negev Passiflora", "maker": "Negev", "aliases": ["נגב פסיפלורה", "Negev Passionfruit"], "style": "Fruit and Field Beer", "abv": 4.9, "source": "https://www.israelhayom.co.il/article/179099"},
-  {"name": "Alexander Green", "maker": "Alexander", "aliases": ["אלכסנדר גרין"], "style": "IPA - American", "abv": 6.0, "source": "https://m.ynet.co.il/Articles/4366878"}
+ "_note": "Facts only (name, style, ABV), read by hand from the page in `source` on 2027-01-02; no prose copied (docs/13). `style` is the page's wording mapped to the model's taxonomy by hand, which is sometimes a judgement. `short` names count only together with the brewery, unless `unique`. abv null = the page gave none.",
+ "breweries": [
+  {"brewery": "Tempo", "aliases": ["טמפו"], "beers": [
+   {"name": "Goldstar", "short": ["גולדסטאר", "Gold Star", "Goldstar Dark Lager", "גולדסטאר דארק לאגר"], "style": "Lager - Munich Dunkel", "abv": 4.9, "source": "https://he.wikipedia.org/wiki/גולדסטאר", "unique": true, "catalog": ["Gold Star", "Tempo Beer Industries LTD"]},
+   {"name": "Goldstar Unfiltered", "short": ["גולדסטאר לא מסוננת", "גולדסטאר אנפילטרד"], "style": "Lager - Kellerbier / Zwickelbier", "abv": 4.9, "source": "https://www.ynet.co.il/articles/0,7340,L-4366878,00.html", "unique": true},
+   {"name": "Goldstar Slow Brew", "short": ["גולדסטאר סלואו ברו", "גולדסטאר סלו ברו", "גולדסטאר סלואוברו", "Goldstar Slowbrew"], "style": "Lager - European Strong", "abv": 10.0, "source": "https://www.maariv.co.il/sanedrink/beer/article-642595", "unique": true},
+   {"name": "Maccabee", "short": ["מכבי", "Maccabi", "Macabi", "Maccabee Lager", "Maccabee Premium Lager"], "style": "Lager - European Pale", "abv": 5.0, "source": "https://he.wikipedia.org/wiki/בירה_מכבי", "unique": true, "catalog": ["Maccabee Premium Beer", "Tempo Beer Industries LTD"]},
+   {"name": "Maccabee 7.9", "short": ["מכבי 7.9", "Maccabi 7.9"], "style": "Lager - European Strong", "abv": 7.9, "source": "https://finance.walla.co.il/item/3428515", "unique": true}
+  ]},
+  {"brewery": "Alexander", "aliases": ["אלכסנדר"], "beers": [
+   {"name": "Alexander Blonde", "short": ["Blonde", "Blond", "בלונד"], "style": "Blonde Ale - Belgian", "abv": 5.3, "source": "https://www.alexander-beer.co.il/בירה-אלכסנדר/"},
+   {"name": "Alexander Ambree", "short": ["Ambree", "Amber", "אמברה", "אמבר"], "style": "Farmhouse Ale - Bière de Garde", "abv": 5.7, "source": "https://www.alexander-beer.co.il/בירה-אלכסנדר/"},
+   {"name": "Alexander Israeli Wheat", "short": ["Wheat", "Israeli Wheat", "חיטה", "חיטה ישראלית"], "style": "Wheat Beer - Hefeweizen", "abv": 5.0, "source": "https://www.alexander-beer.co.il/בירה-אלכסנדר/"},
+   {"name": "Alexander Green", "short": ["Green", "Green IPA", "IPA", "גרין", "גרין IPA"], "style": "IPA - American", "abv": 6.0, "source": "https://www.alexander-beer.co.il/בירה-אלכסנדר/"},
+   {"name": "Alexander Green Gold", "short": ["Green Gold", "גרין גולד"], "style": "IPA - American", "abv": 6.8, "source": "https://www.alexander-beer.co.il/shop-category/"},
+   {"name": "Alexander Black", "short": ["Black", "בלאק", "בלק"], "style": "Porter - Robust", "abv": 7.0, "source": "https://www.alexander-beer.co.il/בירה-אלכסנדר/"},
+   {"name": "Alexander Bock", "short": ["Bock", "בוק"], "style": "Bock - Doppelbock", "abv": 7.5, "source": "https://www.alexander-beer.co.il/בירה-אלכסנדר/"},
+   {"name": "Alexander Lager", "short": ["Lager", "Fest Lager", "לאגר", "פסט לאגר"], "style": "Lager - European / Dortmunder Export", "abv": 5.0, "source": "https://www.alexander-beer.co.il/בירה-אלכסנדר/"},
+   {"name": "Alexander Tropical IPA", "short": ["Tropical IPA", "Tropical", "טרופיקל IPA", "טרופיקל"], "style": "IPA - American", "abv": 7.8, "source": "https://www.alexander-beer.co.il/בירה-אלכסנדר/"},
+   {"name": "Alexander Saison", "short": ["Saison", "סייזון", "סזון"], "style": "Farmhouse Ale - Saison", "abv": 7.0, "source": "https://www.alexander-beer.co.il/בירה-אלכסנדר/"},
+   {"name": "Alexander Red", "short": ["Red", "רד"], "style": "Fruit and Field Beer", "abv": 5.0, "source": "https://www.alexander-beer.co.il/בירה-אלכסנדר/"},
+   {"name": "Alexander Barley Wine", "short": ["Barley Wine", "Barleywine", "ברלי ויין"], "style": "Barleywine - English", "abv": 11.2, "source": "https://www.alexander-beer.co.il/בירה-אלכסנדר/"},
+   {"name": "Alexander Thaipa", "short": ["Thaipa", "Thai Pale Ale"], "style": "Herb and Spice Beer", "abv": 5.0, "source": "https://www.alexander-beer.co.il/בירה-אלכסנדר/"}
+  ]},
+  {"brewery": "Malka", "aliases": ["מלכה"], "beers": [
+   {"name": "Malka Blonde", "short": ["Blonde", "Blond", "Blonde Ale", "בהירה", "בלונד", "בלונדינית"], "style": "Blonde Ale - Belgian", "abv": 6.5, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Malka Admonit", "short": ["Admonit", "Red", "Red Ale", "Pale Ale", "Amber", "אדמונית", "פייל אייל"], "style": "Red Ale - American Amber / Red", "abv": 5.5, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Malka Hindi IPA", "short": ["Hindi", "IPA", "Hindi IPA", "הינדי", "הינדי IPA"], "style": "IPA - English", "abv": 6.2, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Malka Stout", "short": ["Stout", "Keha", "כהה", "סטאוט"], "style": "Stout - American", "abv": 6.0, "source": "http://www.koshernexus.org/2017/06/top-rated-beers-from-israel/"},
+   {"name": "Malka Wheat", "short": ["Wheat", "חיטה"], "style": "Wheat Beer - Hefeweizen", "abv": 5.0, "source": "https://keg-me.com/סוגי-בירה/"},
+   {"name": "Malka Hoppy Wheat", "short": ["Hoppy Wheat"], "style": "Wheat Beer - American Pale", "abv": 5.0, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Malka Hoppy Lager", "short": ["Hoppy Lager"], "style": "Lager - India Pale Lager (IPL)", "abv": 5.0, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Malka Black IPA", "short": ["Black IPA", "בלאק IPA"], "style": "IPA - Black / Cascadian Dark Ale", "abv": 6.1, "source": "https://beerbazaar.co.il/collections/all"}
+  ]},
+  {"brewery": "Shapiro", "aliases": ["שפירא", "Shapira"], "beers": [
+   {"name": "Shapiro Pale Ale", "short": ["Pale Ale", "פייל אייל"], "style": "Pale Ale - American", "abv": 5.0, "source": "https://shapirobeer.co.il/product/big-shapiro/"},
+   {"name": "Shapiro IPA", "short": ["IPA"], "style": "IPA - American", "abv": 6.5, "source": "https://shapirobeer.co.il/product/big-shapiro/"},
+   {"name": "Shapiro Wheat", "short": ["Wheat", "Wheat Beer", "חיטה"], "style": "Wheat Beer - Hefeweizen", "abv": 5.2, "source": "https://shapirobeer.co.il/product/big-shapiro/"},
+   {"name": "Shapiro Stout", "short": ["Stout", "Oatmeal Stout", "סטאוט", "אוטמיל סטאוט"], "style": "Stout - Oatmeal", "abv": 5.2, "source": "https://shapirobeer.co.il/product/big-shapiro/"},
+   {"name": "Shapiro Hoppy Lager", "short": ["Hoppy Lager", "הופי לאגר"], "style": "Lager - India Pale Lager (IPL)", "abv": 4.9, "source": "https://shapirobeer.co.il/product/big-shapiro/"},
+   {"name": "Shapiro Double IPA", "short": ["Double IPA", "דאבל IPA"], "style": "IPA - Imperial", "abv": 8.2, "source": "https://shapirobeer.co.il/product/big-shapiro/"},
+   {"name": "Shapiro Session IPA", "short": ["Session IPA", "Session", "סשן IPA", "סשן"], "style": "Pale Ale - American", "abv": 4.3, "source": "https://shapirobeer.co.il/product/big-shapiro/"},
+   {"name": "Shapiro Strong Sour", "short": ["Strong Sour", "Sour"], "style": "Wild Ale", "abv": 7.7, "source": "https://shapirobeer.co.il/product/big-shapiro/"},
+   {"name": "Shapiro Jack's Winter Ale", "short": ["Jacks Winter Ale", "Winter Ale", "Jacks", "ג'קס", "ג'קס וינטר אייל"], "style": "Winter Warmer", "abv": 8.5, "source": "https://keg-me.com/סוגי-בירה/"}
+  ]},
+  {"brewery": "Negev", "aliases": ["נגב"], "beers": [
+   {"name": "Negev Amber Ale", "short": ["Amber", "Amber Ale", "אמבר", "אמבר אייל"], "style": "Red Ale - American Amber / Red", "abv": 4.9, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Negev Oasis", "short": ["Oasis", "אואזיס"], "style": "Blonde Ale - American", "abv": 4.7, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Negev Fata Morgana", "short": ["Fata Morgana", "פאטה מורגנה"], "style": "Pale Ale - American", "abv": 4.7, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Negev Porter Alon", "short": ["Porter Alon", "Porter", "פורטר אלון", "פורטר"], "style": "Porter - American", "abv": 5.0, "source": "https://keg-me.com/סוגי-בירה/"},
+   {"name": "Negev Passiflora", "short": ["Passiflora", "Passionfruit", "פסיפלורה"], "style": "Fruit and Field Beer", "abv": 4.9, "source": "https://www.israelhayom.co.il/article/179099"}
+  ]},
+  {"brewery": "Jem's", "aliases": ["Jems", "ג'מס"], "beers": [
+   {"name": "Jem's Pils", "short": ["Pils", "Pilsner", "פילס", "פילזנר"], "style": "Pilsner - Bohemian / Czech", "abv": 5.0, "source": "https://keg-me.com/סוגי-בירה/"},
+   {"name": "Jem's Wheat", "short": ["Wheat", "חיטה"], "style": "Wheat Beer - Hefeweizen", "abv": 5.0, "source": "https://keg-me.com/סוגי-בירה/"},
+   {"name": "Jem's Amber Ale", "short": ["Amber", "Amber Ale", "אמבר", "אמבר אייל"], "style": "Pale Ale - English", "abv": 5.3, "source": "https://keg-me.com/סוגי-בירה/"},
+   {"name": "Jem's Dark Lager", "short": ["Dark Lager", "Dark", "דארק לאגר", "לאגר כהה"], "style": "Lager - Munich Dunkel", "abv": 5.3, "source": "https://keg-me.com/סוגי-בירה/"},
+   {"name": "Jem's Stout", "short": ["Stout", "סטאוט"], "style": "Stout - Irish Dry", "abv": 5.0, "source": "https://keg-me.com/סוגי-בירה/"},
+   {"name": "Jem's IPA", "short": ["IPA"], "style": "IPA - American", "abv": 6.0, "source": "https://keg-me.com/סוגי-בירה/"},
+   {"name": "Jem's 8.8", "short": ["8.8"], "style": "Strong Ale - Belgian Pale", "abv": 8.8, "source": "https://keg-me.com/סוגי-בירה/"}
+  ]},
+  {"brewery": "Herzl", "aliases": ["הרצל"], "beers": [
+   {"name": "Herzl 486 Modern", "short": ["486", "486 Modern", "Modern", "486 מודרן", "מודרן"], "style": "Pale Ale - American", "abv": 4.8, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Herzl IPA VeZe", "short": ["IPA", "IPA VeZe", "IPA וזה"], "style": "IPA - American", "abv": 7.0, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Herzl Jaffa Sunrise IPA", "short": ["Jaffa Sunrise", "Jaffa Sunrise IPA"], "style": "IPA - American", "abv": 5.2, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Herzl White Lager", "short": ["White", "Lager", "White Lager", "Israeli Lager", "בירה לבנה", "לבנה", "לאגר"], "style": "Lager - European Pale", "abv": 4.9, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Herzl Mexico 70", "short": ["Mexico 70", "מקסיקו 70"], "style": "Fruit and Field Beer", "abv": 4.5, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Herzl Shana Tova Kapara", "short": ["Shana Tova Kapara", "שנה טובה כפרה"], "style": "IPA - New England", "abv": 5.6, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Herzl Six Percent Kapara", "short": ["6 Kapara", "Six Percent Kapara", "Shesh Ahuz Kapara", "Red Ale", "שש אחוז כפרה", "6 אחוז כפרה"], "style": "Red Ale - American Amber / Red", "abv": 6.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Herzl Shmeizi", "short": ["Shmeizi", "Hazy IPA", "שמייזי"], "style": "IPA - New England", "abv": 5.5, "source": "https://beerbazaar.co.il/collections/all", "unique": true}
+  ]},
+  {"brewery": "Srigim", "aliases": ["שריגים", "Ronen", "רונן", "Emek HaEla", "עמק האלה"], "beers": [
+   {"name": "Srigim The Ugly Beer", "short": ["Ugly Beer", "The Ugly Beer", "Ugly IPA", "Ronen The Ugly Beer", "Hamechoeret", "המכוערת"], "style": "IPA - American", "abv": 6.5, "source": "https://keg-me.com/סוגי-בירה/", "unique": true},
+   {"name": "Srigim Belgian Tripel", "short": ["Tripel", "Belgian Tripel", "טריפל", "טריפל בלגית"], "style": "Tripel", "abv": 9.0, "source": "https://drink2.co.il/מבשלות/israel/"},
+   {"name": "Srigim Bavarian Wheat", "short": ["Wheat", "Bavarian Wheat", "חיטה", "חיטה בווארית"], "style": "Wheat Beer - Hefeweizen", "abv": 5.1, "source": "https://keg-me.com/סוגי-בירה/"},
+   {"name": "Srigim Cheeky Wheat", "short": ["Cheeky Wheat", "חיטה מחוצפת", "החיטה המחוצפת"], "style": "Wheat Beer - American Pale", "abv": 6.1, "source": "https://keg-me.com/סוגי-בירה/", "unique": true}
+  ]},
+  {"brewery": "HaGibor", "aliases": ["הגיבור", "Gibor", "Midan", "מידן"], "beers": [
+   {"name": "HaGibor Blondie", "short": ["Blondie", "Blonde", "בלונדי"], "style": "Blonde Ale - American", "abv": 5.6, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "HaGibor Brown Ale", "short": ["Brown Ale", "Brown", "בראון אייל"], "style": "Brown Ale - English", "abv": 5.5, "source": "https://keg-me.com/סוגי-בירה/"},
+   {"name": "HaGibor Stout", "short": ["Stout", "סטאוט"], "style": "Stout - Irish Dry", "abv": 6.0, "source": "https://keg-me.com/סוגי-בירה/"},
+   {"name": "HaGibor Bavarian Wheat", "short": ["Wheat", "Bavarian Wheat", "חיטה", "חיטה בווארית"], "style": "Wheat Beer - Hefeweizen", "abv": 5.2, "source": "https://keg-me.com/סוגי-בירה/"},
+   {"name": "HaGibor IPA", "short": ["IPA"], "style": "IPA - American", "abv": 7.3, "source": "https://keg-me.com/סוגי-בירה/"},
+   {"name": "HaGibor Horizon Lager", "short": ["Horizon Lager", "Horizon", "Lager", "לאגר"], "style": "Lager - European Pale", "abv": 4.8, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "HaGibor Cacao Winter Stout", "short": ["Cacao Winter Stout", "Winter Stout"], "style": "Stout - American", "abv": 7.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true}
+  ]},
+  {"brewery": "BeerBazaar", "aliases": ["Beer Bazaar", "בירבזאר", "ביר בזאר", "HaAretz", "הארץ"], "beers": [
+   {"name": "BeerBazaar Bindi", "short": ["Bindi", "Bindi IPA", "IPA", "בינדי", "בינדי IPA"], "style": "IPA - American", "abv": 5.5, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "BeerBazaar Fat Cat", "short": ["Fat Cat", "Hatul Shamen", "Pale Ale", "חתול שמן", "חתול שמן פייל אייל", "פייל אייל"], "style": "Pale Ale - American", "abv": 5.2, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "BeerBazaar Black Jack", "short": ["Black Jack", "Stout", "בלאק ג'ק", "ג'ק בלאק", "בלאק ג'ק סטאוט", "סטאוט"], "style": "Stout - American", "abv": 4.7, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "BeerBazaar Dodahshach", "short": ["Dodahshach", "Dodashach", "Amber Ale", "Amber", "דודה'שך", "אמבר"], "style": "Red Ale - American Amber / Red", "abv": 4.9, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "BeerBazaar Whitney", "short": ["Whitney", "Wheat", "וויטני", "ויטני", "וויטני חיטה", "חיטה"], "style": "Wheat Beer - Hefeweizen", "abv": 5.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "BeerBazaar Gallagher", "short": ["Gallagher", "Pils", "גאלאגר", "גאלאגר פילס", "פילס"], "style": "Pilsner - German", "abv": 5.1, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "BeerBazaar Simcha", "short": ["Simcha", "שמחה"], "style": "Pale Ale - American", "abv": 4.8, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "BeerBazaar Sasson", "short": ["Sasson", "Sasson IPA", "ששון", "ששון IPA"], "style": "IPA - American", "abv": 5.5, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "BeerBazaar Barak Black IPA", "short": ["Barak", "Black IPA", "ברק", "ברק בלאק IPA", "בלאק IPA"], "style": "IPA - Black / Cascadian Dark Ale", "abv": 6.0, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "BeerBazaar Finito", "short": ["Finito", "Hazy IPA", "פיניטו"], "style": "IPA - New England", "abv": 6.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "BeerBazaar Primavera", "short": ["Primavera", "פרימוורה"], "style": "Blonde Ale - American", "abv": 5.0, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "BeerBazaar California", "short": ["California", "West Coast IPA", "קליפורניה"], "style": "IPA - American", "abv": 5.5, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "BeerBazaar Harmony", "short": ["Harmony", "הרמוניה"], "style": "IPA - American", "abv": 6.2, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "BeerBazaar Karnaf", "short": ["Karnaf", "Rhino", "קרנף"], "style": "Strong Ale - Belgian Pale", "abv": 7.8, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "BeerBazaar Raam", "short": ["Raam", "Oatmeal Stout", "רעם"], "style": "Stout - Oatmeal", "abv": 6.0, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "BeerBazaar Special Ten", "short": ["Special Ten", "Special Eser", "Tripel", "ספיישל עשר", "טריפל"], "style": "Tripel", "abv": 10.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "BeerBazaar Special Ziggy", "short": ["Special Ziggy", "Ziggy", "ספיישל זיגי", "זיגי"], "style": "IPA - New England", "abv": 5.5, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "BeerBazaar Grill and Chill", "short": ["Grill and Chill", "Grill n Chill", "גריל וצ'יל"], "style": "Blonde Ale - American", "abv": 5.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "BeerBazaar Duchifat", "short": ["Duchifat", "Dukhifat", "Fruited Sour", "דוכיפאי"], "style": "Lambic - Fruit", "abv": 5.8, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "BeerBazaar Evil Pumpkin", "short": ["Evil Pumpkin", "Dlaat Mirshaat", "דלעת מרשעת"], "style": "Pumpkin Beer", "abv": 5.2, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "BeerBazaar Haifa Helles", "short": ["Haifa Helles", "Helles", "חיפא HELLES", "חיפא הלס"], "style": "Lager - Helles", "abv": 4.5, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "BeerBazaar Haifa Marzen", "short": ["Haifa Marzen", "Marzen", "חיפא MARZEN", "חיפא מרצן"], "style": "Lager - Märzen / Oktoberfest", "abv": 5.5, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "BeerBazaar Bishvil HaNiyud", "short": ["Bishvil HaNiyud", "בשביל הניוד"], "style": "Lager - American", "abv": 4.9, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "BeerBazaar OMG Imperial Stout", "short": ["OMG", "OMG Bourbon", "OMG Sherry", "OMG בורבון", "OMG שרי"], "style": "Stout - American Imperial", "abv": 10.0, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "BeerBazaar OMG Wheat Wine", "short": ["OMG Wheat Wine", "חיטה חזקה מאד", "חיטה חזקה מאד OMG"], "style": "Wheat Beer - Wheatwine", "abv": 10.0, "source": "https://beerbazaar.co.il/collections/all"}
+  ]},
+  {"brewery": "Schnitt", "aliases": ["שניט"], "beers": [
+   {"name": "Schnitt Ale de Provance", "short": ["Lavender Pale Ale", "Ale de Provence"], "style": "Herb and Spice Beer", "abv": 5.4, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Amarillo", "short": [], "style": "Pale Ale - American", "abv": 5.5, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Schnitt Double Yellow Haze", "short": [], "style": "IPA - New England", "abv": 7.3, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Session Yellow Haze", "short": ["Yellow Haze"], "style": "IPA - New England", "abv": 4.7, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Lazy N Hazy", "short": ["Lazy Hazy"], "style": "IPA - New England", "abv": 5.6, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Malabiscus Sour", "short": ["Malabiscus"], "style": "Lambic - Fruit", "abv": 5.5, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Mandatory Afterglow", "short": [], "style": "Lager - India Pale Lager (IPL)", "abv": 5.3, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Salt N Peppa", "short": [], "style": "Lager - European Pale", "abv": 4.7, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Session Intergalactica", "short": ["Intergalactica"], "style": "IPA - New England", "abv": 4.9, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Double Interglactica", "short": ["Double Intergalactica"], "style": "IPA - Imperial", "abv": 7.9, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Tea Party Jasmin Green Tea", "short": ["Tea Party Jasmine"], "style": "Herb and Spice Beer", "abv": 5.1, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Tea Party Lemon Verbana", "short": ["Tea Party Lemon Verbena"], "style": "Herb and Spice Beer", "abv": 5.1, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Tea Party Hibiscus and Wild Berry", "short": ["Tea Party Hibiscus"], "style": "Herb and Spice Beer", "abv": 5.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Tea Party Masala", "short": [], "style": "Herb and Spice Beer", "abv": 5.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Wild West Coast IPA", "short": ["Howdy", "Howdy Wild West Coast IPA", "האודי"], "style": "IPA - American", "abv": 6.9, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Hatori Mango", "short": ["Mango Wit", "האטורי מנגו"], "style": "Wheat Beer - Witbier", "abv": 5.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Cactus Sour", "short": [], "style": "Lambic - Fruit", "abv": 5.6, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Luigi", "short": ["Luigi Lager", "Italian Lager", "Italian Pilsner", "Luigi לאגר"], "style": "Pilsner - German", "abv": 4.7, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Schnitt Orange Blossom", "short": [], "style": "Pale Ale - American", "abv": 5.4, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Schnitt Abbey Mode", "short": ["Dubbel"], "style": "Dubbel", "abv": 7.1, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt About to Stout", "short": ["Stout", "סטאוט"], "style": "Stout - Oatmeal", "abv": 4.8, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Accept All Cookies", "short": [], "style": "Herb and Spice Beer", "abv": 5.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Anything Gose Blood Orange", "short": ["Anything Gose", "Anithing Gose", "Anithing Gose Blood Orange"], "style": "Sour - Gose", "abv": 4.3, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Blueberry Brioche", "short": [], "style": "Fruit and Field Beer", "abv": 5.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Cherry Shower Sour", "short": ["Cherry Shower"], "style": "Lambic - Fruit", "abv": 6.7, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt City Lights", "short": ["City Lights West Coast IPA", "West Coast IPA"], "style": "IPA - American", "abv": 6.6, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Schnitt Day Shift", "short": ["Day Shift IPA", "Session IPA"], "style": "Pale Ale - American", "abv": 5.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Double Trouble", "short": ["Double Trouble IPA", "Double IPA"], "style": "IPA - Imperial", "abv": 8.6, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Schnitt Dunkelman", "short": [], "style": "Wheat Beer - Dunkelweizen", "abv": 5.3, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt El Hombre", "short": ["El Hombre לאגר"], "style": "Lager - European Pale", "abv": 4.8, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Elderflower", "short": [], "style": "Herb and Spice Beer", "abv": 5.4, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Schnitt Hope", "short": ["Hope NEIPA"], "style": "IPA - New England", "abv": 6.5, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Schnitt Hoppywood Pils", "short": ["Hoppywood", "Pils"], "style": "Pilsner - German", "abv": 4.7, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Hopsy Dazy", "short": ["Hopsy Dazy NEIPA"], "style": "IPA - New England", "abv": 7.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Hopzila", "short": ["Hopzilla", "Hopzila Triple NEIPA"], "style": "IPA - New England", "abv": 8.2, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt In the Little", "short": ["In the Little IPA"], "style": "Pale Ale - American", "abv": 4.5, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Hop Squad", "short": ["Hop Squad 2026"], "style": "IPA - American", "abv": 6.5, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Pinata", "short": ["Pinata IPA"], "style": "IPA - American", "abv": 6.4, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Schnitt Tipa Mara", "short": ["Tipa Mara IPA"], "style": "IPA - Imperial", "abv": 7.8, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Kama Citra", "short": ["Kama Citra Session IPA"], "style": "Pale Ale - American", "abv": 5.1, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Koresh", "short": [], "style": "Smoked Beer", "abv": 5.0, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Schnitt Kuch Kuch", "short": ["Kuch Kuch IPA"], "style": "IPA - American", "abv": 6.8, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Lets Get Tropical", "short": ["Let's Get Tropical NEIPA"], "style": "IPA - New England", "abv": 5.8, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Mind the Gap", "short": ["English Red Ale"], "style": "Red Ale - Irish", "abv": 4.5, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Schnitt Nightmare Fuel", "short": [], "style": "Porter - Imperial", "abv": 8.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Porter and Sons Salted Caramel", "short": ["Porter and Sons"], "style": "Porter - Imperial", "abv": 7.6, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Porter Chocolate Orange", "short": [], "style": "Porter - Imperial", "abv": 7.5, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Sab Kuch Milega", "short": [], "style": "Lager - European Pale", "abv": 4.7, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Sun Drip", "short": ["Sun Drip Fruited NEIPA"], "style": "IPA - New England", "abv": 4.5, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt What Was Was", "short": ["What Was Was NEIPA"], "style": "IPA - New England", "abv": 6.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Why Like This", "short": [], "style": "Blonde Ale - American", "abv": 5.0, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Yes Yes No No", "short": ["Bavarian Wheat", "Wheat", "חיטה"], "style": "Wheat Beer - Hefeweizen", "abv": 5.2, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Hadar", "short": ["הדר"], "style": "Wheat Beer - Witbier", "abv": 5.0, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Schnitt White Stout", "short": ["ערה"], "style": "Stout - Sweet / Milk", "abv": 5.5, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Schnitt Kumzitz", "short": ["Smoked Stout", "קומזיץ"], "style": "Porter - Smoked", "abv": 4.5, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Schnitt Shvartze", "short": ["Shvartza", "שוורצע"], "style": "IPA - Black / Cascadian Dark Ale", "abv": 7.7, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Schnitt Mara Shchora", "short": ["Black IPA", "מרה שחורה"], "style": "IPA - Black / Cascadian Dark Ale", "abv": 6.8, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Schnitt Hopangan", "short": [], "style": "Lager - India Pale Lager (IPL)", "abv": 5.2, "source": "https://beerbazaar.co.il/collections/all", "unique": true},
+   {"name": "Schnitt Flu Fighters", "short": [], "style": "Pale Ale - American", "abv": 5.2, "source": "https://beerbazaar.co.il/collections/all", "unique": true}
+  ]},
+  {"brewery": "Golan Brewery", "aliases": ["Bazelet", "בזלת", "Golan", "הגולן"], "beers": [
+   {"name": "Bazelet Pilsner", "short": ["Pilsner", "Pils", "פילזנר"], "style": "Pilsner - German", "abv": 4.9, "source": "https://en.wikipedia.org/wiki/Golan_Brewery"},
+   {"name": "Bazelet Wheat", "short": ["Wheat", "חיטה"], "style": "Wheat Beer - Hefeweizen", "abv": 5.1, "source": "https://en.wikipedia.org/wiki/Golan_Brewery"},
+   {"name": "Bazelet Amber Ale", "short": ["Amber", "Amber Ale", "אמבר", "אמבר אייל"], "style": "Red Ale - American Amber / Red", "abv": 6.4, "source": "https://en.wikipedia.org/wiki/Golan_Brewery"},
+   {"name": "Bazelet Double Bock", "short": ["Double Bock", "Doppelbock", "דאבל בוק", "דאבלבוק"], "style": "Bock - Doppelbock", "abv": 8.0, "source": "https://en.wikipedia.org/wiki/Golan_Brewery"}
+  ]},
+  {"brewery": "Sheeta", "aliases": ["שיטה", "Shita"], "beers": [
+   {"name": "Sheeta Stout", "short": ["Stout", "סטאוט"], "style": "Stout - Irish Dry", "abv": 4.5, "source": "https://www.beers.co.il/brewery/שיטה/"},
+   {"name": "Sheeta Wheat", "short": ["Wheat", "חיטה"], "style": "Wheat Beer - Hefeweizen", "abv": 5.0, "source": "https://www.beers.co.il/brewery/שיטה/"},
+   {"name": "Sheeta Dunkel", "short": ["Dunkel", "דונקל"], "style": "Lager - Munich Dunkel", "abv": 4.8, "source": "https://www.beers.co.il/brewery/שיטה/"},
+   {"name": "Sheeta IPA", "short": ["IPA"], "style": "IPA - American", "abv": 5.3, "source": "https://sites.google.com/site/biratenu123/israely-craft-beers/shita-beer"},
+   {"name": "Sheeta Belgian Tripel", "short": ["Tripel", "Belgian Tripel", "טריפל", "טריפל בלגית"], "style": "Tripel", "abv": 8.0, "source": "https://drink2.co.il/מבשלות/israel/"},
+   {"name": "Sheeta Grodziskie", "short": ["Grodziskie", "גרודזיסקי", "גרודז'יסקי"], "style": "Smoked Beer", "abv": null, "source": "https://drink2.co.il/מבשלות/israel/"}
+  ]},
+  {"brewery": "HaGalil", "aliases": ["הגליל", "גליל", "Galil"], "beers": [
+   {"name": "Galil Blonde Ale", "short": ["Blonde", "Blonde Ale", "בלונד", "בלונד אייל"], "style": "Blonde Ale - American", "abv": 5.1, "source": "https://drink2.co.il/מבשלות/israel/"},
+   {"name": "Galil Wheat", "short": ["Wheat", "חיטה"], "style": "Wheat Beer - Hefeweizen", "abv": 4.8, "source": "https://drink2.co.il/מבשלות/israel/"},
+   {"name": "Galil Hopale", "short": ["Hopale", "Hopale IPA", "IPA", "הופל'ה", "הופלה"], "style": "IPA - American", "abv": 7.0, "source": "https://drink2.co.il/מבשלות/israel/", "unique": true},
+   {"name": "Galil Tripel", "short": ["Tripel", "טריפל"], "style": "Tripel", "abv": null, "source": "https://beerandbeyond.com/products/hagalil-tripel"},
+   {"name": "Galil Stout", "short": ["Stout", "סטאוט"], "style": "Stout - English", "abv": null, "source": "https://www.outdooractive.com/en/gastro/misgav/hagalil-brewery/23618214/"},
+   {"name": "Galil Saison", "short": ["Saison", "סייזון"], "style": "Farmhouse Ale - Saison", "abv": null, "source": "https://www.outdooractive.com/en/gastro/misgav/hagalil-brewery/23618214/"},
+   {"name": "Galil Pumpkin Ale", "short": ["Pumpkin Ale"], "style": "Pumpkin Beer", "abv": null, "source": "https://www.outdooractive.com/en/gastro/misgav/hagalil-brewery/23618214/"}
+  ]},
+  {"brewery": "Shevet", "aliases": ["שבט"], "beers": [
+   {"name": "Shevet The Ice Mann", "short": ["Ice Mann", "The Ice Mann", "Iceman", "Helles", "אייס מן", "אייסמן"], "style": "Lager - Helles", "abv": 5.2, "source": "https://drink2.co.il/מבשלות/israel/", "unique": true},
+   {"name": "Shevet The Hop Guru", "short": ["Hop Guru", "The Hop Guru", "IPA", "הופ גורו"], "style": "IPA - American", "abv": 5.7, "source": "https://shevet.co.il/", "unique": true},
+   {"name": "Shevet The Wee Laddie", "short": ["Wee Laddie", "The Wee Laddie", "Scottish Ale", "ווי לאדי"], "style": "Scottish Ale", "abv": 5.5, "source": "https://www.winesisrael.com/57342/שבט/", "unique": true},
+   {"name": "Shevet The Red Knight", "short": ["Red Knight", "The Red Knight", "Irish Red Ale", "רד נייט"], "style": "Red Ale - Irish", "abv": 5.1, "source": "https://www.winesisrael.com/57342/שבט/", "unique": true}
+  ]},
+  {"brewery": "White Rabbit", "aliases": ["ווייט ראביט", "וייט ראביט", "וויט ראביט"], "beers": [
+   {"name": "White Rabbit Day Dream", "short": ["Day Dream", "Daydream", "Lite IPA"], "style": "IPA - New England", "abv": 5.0, "source": "https://www.jpost.com/food-recipes/article-805233"},
+   {"name": "White Rabbit Ten Feet Tall", "short": ["Ten Feet Tall", "West Coast IPA"], "style": "IPA - American", "abv": 7.0, "source": "https://www.jpost.com/food-recipes/article-805233", "unique": true}
+  ]},
+  {"brewery": "Fass", "aliases": ["פס"], "beers": [
+   {"name": "Fass Wheat", "short": ["Wheat", "FassWheat", "חיטה"], "style": "Wheat Beer - Hefeweizen", "abv": 5.6, "source": "https://www.sabresim.co.il/node/3127/"},
+   {"name": "Fass Lager", "short": ["Lager", "FassLager", "לאגר"], "style": "Lager - American Amber / Red", "abv": 5.6, "source": "https://www.sabresim.co.il/node/3127/"},
+   {"name": "Fass Porter", "short": ["Porter", "FassPorter", "פורטר"], "style": "Porter - English", "abv": 4.8, "source": "https://www.sabresim.co.il/node/3127/"},
+   {"name": "Fass Shayke", "short": ["Shayke", "Pilsner", "שייקה"], "style": "Pilsner - German", "abv": 3.6, "source": "https://beerandbeyond.com/products/fass-shayke"}
+  ]},
+  {"brewery": "Libira", "aliases": ["ליבירה"], "beers": [
+   {"name": "Libira Weiss", "short": ["Weiss", "Wheat", "וייס", "חיטה"], "style": "Wheat Beer - Hefeweizen", "abv": 5.5, "source": "https://libira.co.il/beers/weiss/"},
+   {"name": "Libira Smoked Stout", "short": ["Smoked Stout", "Stout", "סטאוט מעושן", "סטאוט"], "style": "Porter - Smoked", "abv": null, "source": "https://timeout.co.il/פאבים-וברים-בחיפה/"},
+   {"name": "Libira Bitter", "short": ["Bitter", "Bitter IPA", "ביטר"], "style": "Bitter - English", "abv": null, "source": "https://timeout.co.il/פאבים-וברים-בחיפה/"},
+   {"name": "Libira Double Pils", "short": ["Double Pils", "Pils", "דאבל פילס", "פילס"], "style": "Pilsner - Imperial", "abv": null, "source": "https://timeout.co.il/פאבים-וברים-בחיפה/"},
+   {"name": "Libira Belgian Ale", "short": ["Belgian Ale", "Belgian", "אייל בלגי", "בלגית"], "style": "Pale Ale - Belgian", "abv": null, "source": "https://timeout.co.il/פאבים-וברים-בחיפה/"}
+  ]},
+  {"brewery": "Oak&Ash", "aliases": ["Oak Ash", "Ash Oak", "Esh Oak", "אש Oak", "אש&OAK"], "beers": [
+   {"name": "Oak&Ash Amber", "short": ["Amber", "Amber Ale", "אמבר"], "style": "Red Ale - American Amber / Red", "abv": 6.0, "source": "https://beerbazaar.co.il/collections/all"},
+   {"name": "Oak&Ash Blonde", "short": ["Blonde", "Blonde Lager", "בלונדינית"], "style": "Lager - European Pale", "abv": 5.0, "source": "https://beerbazaar.co.il/collections/all"}
+  ]},
+  {"brewery": "Arava", "aliases": ["ערבה"], "beers": [
+   {"name": "Arava Ketzara Blonde", "short": ["Ketzara", "Ketzara Blonde", "Blonde", "קצרה", "קצרה בלונד"], "style": "Blonde Ale - American", "abv": 6.3, "source": "https://drink2.co.il/מבשלות/israel/"}
+  ]},
+  {"brewery": "Shikma", "aliases": ["שקמה"], "beers": [
+   {"name": "Shikma Marzen", "short": ["Marzen", "מרצן"], "style": "Lager - Märzen / Oktoberfest", "abv": 5.7, "source": "https://drink2.co.il/מבשלות/israel/"}
+  ]},
+  {"brewery": "New Pioneer", "aliases": ["ניו פיוניר"], "beers": [
+   {"name": "New Pioneer Shaifa Halas", "short": ["Shaifa Halas", "Shaifa Khalas", "שייפא חלאס"], "style": "IPA - New England", "abv": 6.0, "source": "https://drink2.co.il/מבשלות/israel/", "unique": true}
+  ]},
+  {"brewery": "HaMaabara", "aliases": ["המעברה"], "beers": [
+   {"name": "HaMaabara Blonde Ale", "short": ["Blonde", "Blonde Ale", "בלונד", "בלונד אייל"], "style": "Blonde Ale - American", "abv": 5.3, "source": "https://beerbazaar.co.il/collections/all"}
+  ]},
+  {"brewery": "Attali's", "aliases": ["Attalis", "אטליס"], "beers": [
+   {"name": "Attali's Glorious Blonde", "short": ["Glorious Blonde", "Glorious", "גלוריוס", "גלוריוס בלונד"], "style": "Wheat Beer - Hefeweizen", "abv": 4.5, "source": "https://beerbazaar.co.il/collections/all", "unique": true}
+  ]},
+  {"brewery": "Taybeh Brewing Co.", "aliases": ["Taybeh", "טייבה"], "beers": [
+   {"name": "Taybeh Golden", "short": ["Golden", "גולדן"], "style": "Pilsner - German", "abv": 5.0, "source": "https://en.wikipedia.org/wiki/Beer_in_Palestine", "catalog": ["Taybeh Golden", "Taybeh Brewing Co."]},
+   {"name": "Taybeh Dark", "short": ["Dark", "כהה"], "style": "Bock - Traditional", "abv": 6.0, "source": "https://en.wikipedia.org/wiki/Beer_in_Palestine", "catalog": ["Taybeh Dark", "Taybeh Brewing Co."]},
+   {"name": "Taybeh Amber", "short": ["Amber", "אמבר"], "style": "Altbier", "abv": 5.5, "source": "https://en.wikipedia.org/wiki/Beer_in_Palestine"},
+   {"name": "Taybeh White", "short": ["White"], "style": "Wheat Beer - Witbier", "abv": 3.8, "source": "https://en.wikipedia.org/wiki/Beer_in_Palestine"},
+   {"name": "Taybeh Light", "short": ["Light", "לייט"], "style": "Lager - Light", "abv": 3.5, "source": "https://en.wikipedia.org/wiki/Beer_in_Palestine"}
+  ]},
+  {"brewery": "Birzeit", "aliases": ["Shepherds", "Shepherd's", "ביר זית"], "beers": [
+   {"name": "Shepherds Blonde", "short": ["Blonde", "Pilsner", "Pils"], "style": "Pilsner - Bohemian / Czech", "abv": null, "source": "https://en.wikipedia.org/wiki/Birzeit_Brewery"},
+   {"name": "Shepherds Amber Ale", "short": ["Amber", "Amber Ale"], "style": "Pale Ale - English", "abv": 4.8, "source": "https://www.ibtimes.co.uk/palestine-pub-crawl-meet-brewmaster-brothers-who-want-get-west-bank-hooked-craft-beer-1509939"},
+   {"name": "Shepherds Stout", "short": ["Stout"], "style": "Stout - Irish Dry", "abv": 5.5, "source": "https://www.ibtimes.co.uk/palestine-pub-crawl-meet-brewmaster-brothers-who-want-get-west-bank-hooked-craft-beer-1509939"}
+  ]}
  ]
 }

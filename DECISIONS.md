@@ -372,6 +372,14 @@ Untappd entirely — becomes the answer** almost by default. Test spec in
 
 ---
 
+**In use since NVB-116 (2027-01-02):** a hand-read local list first, then the
+downloaded catalog, then **option F — Claude searches the web for the one beer in
+front of it** and the facts are stored with their URL. For: covers new and local
+beers, which no catalog does. Against: quality depends on the page found, and it
+needs a client that can search. OPEN, like the rest.
+
+---
+
 ## D-005 — Israeli / local coverage
 
 Checked and worth recording: **Untappd's Israeli coverage is better than
