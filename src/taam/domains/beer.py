@@ -61,6 +61,7 @@ STYLE_ALIASES = {
     "doppelbock": "Bock - Doppelbock", "weizenbock": "Bock - Weizenbock", "barleywine": "Barleywine - American",
     "barley wine": "Barleywine - American", "kolsch": "Kölsch", "altbier": "Altbier", "cream ale": "Cream Ale",
     "scotch ale": "Scotch Ale / Wee Heavy", "wee heavy": "Scotch Ale / Wee Heavy", "rauchbier": "Lager - Rauchbier",
+    "mild ale": "Mild Ale - English Dark", "mild": "Mild Ale - English Dark",
     "smoked beer": "Smoked Beer", "non alcoholic": "Low Alcohol Beer", "alcohol free": "Low Alcohol Beer",
 }
 
@@ -151,10 +152,45 @@ def resolve_style(text: str | None) -> str | None:
     return by_name.get(close[0], STYLE_ALIASES.get(close[0])) if close else None
 
 
+@cache
+def _breweries() -> list[tuple[list[frozenset[str]], list[dict]]]:
+    """Each local brewery: the ways it is spelled, and its beers."""
+    local = json.loads((HERE / "israeli_beers.json").read_text(encoding="utf-8"))["breweries"]
+    return [([_key(n) for n in [b["brewery"], *b["aliases"]]],
+             [{**beer, "maker": b["brewery"]} for beer in b["beers"]]) for b in local]
+
+
+def _brewery_beers(name: str, maker: str | None) -> tuple[frozenset[str], list[dict]]:
+    """The words left once the brewery is recognised, and that brewery's beers."""
+    words = _key(f"{maker or ''} {name}")
+    for spellings, beers in _breweries():
+        for spelling in spellings:
+            if spelling <= words:
+                return words - spelling, beers
+    return words, []
+
+
+def beers_by(name: str, maker: str | None) -> list[str]:
+    """What the built-in list has from this drink's brewery, if it is a local one."""
+    return [b["name"] for b in _brewery_beers(name, maker)[1]]
+
+
 def local_facts(name: str, maker: str | None = None) -> dict | None:
-    """Hand-checked local beers and popular imports, by exact words of a name or alias."""
+    """Hand-checked local beers and popular imports.
+
+    Exact words of a known spelling first. Failing that, part of a name is enough
+    when the brewery is known and only one of its beers fits: "Kapara" from Herzl
+    is not one, since two of them say so.
+    """
     table = _local()
-    return table.get(_key(f"{maker or ''} {name}")) or table.get(_key(name))
+    exact = table.get(_key(f"{maker or ''} {name}")) or table.get(_key(name))
+    if exact:
+        return exact
+    asked, beers = _brewery_beers(name, maker)
+    if not asked or asked <= _KINDS:
+        return None
+    fits = [b for b in beers if any(asked <= _key(n) for n in [b["name"], *b["short"]])]
+    return fits[0] if len(fits) == 1 else None
 
 
 @cache
