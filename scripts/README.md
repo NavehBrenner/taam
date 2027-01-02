@@ -36,6 +36,24 @@ Planned, in roadmap order:
 
   Both controls for the harness live in `tests/test_m0_harness.py` and must
   pass before its verdict is trusted.
+- `m1_profile_space.py` — **WRITTEN, run (NVB-77).** PCA and k-means over the
+  labelled profile vectors (docs/06, ROADMAP M1). Prints the spectrum against
+  four baselines — flat, broken-stick, a column-permutation null and a PCA of
+  the style means alone — with bootstrap CIs, then names nothing and leaves the
+  naming to you.
+
+  ```bash
+  # controls, no download needed (2 latent factors must pass, 0 must kill):
+  python scripts/m1_profile_space.py --self-test
+  python scripts/m1_profile_space.py --self-test --latent 0
+
+  # the real thing, plus the scree/biplot figure:
+  python scripts/m1_profile_space.py --data data/raw/beer_profile_and_ratings.csv \
+      --plots data/processed
+  ```
+
+  Controls in `tests/test_m1_harness.py`, including one asserting the baselines
+  themselves sit where the restated kill criterion assumes they do.
 - `untappd_description_check.py` — **WRITTEN, needs an API key.** Settles the
   last open question in the source strategy (NVB-78): does Untappd have prose
   for Israeli beers, when catalog.beer was measured to have none? If it does not,
@@ -57,7 +75,6 @@ Planned, in roadmap order:
   never grow a scraping path (§10.1).
 - `build_model.py` — NVB-115. Fits the population prior, tests it against B0/B1/B2 on
   held-out drinkers, and writes the shipped model and the local catalog.
-- `m1_profile_structure.py` — PCA / clustering of the labelled profile vectors.
 - `fetch_catalog.py` — cached pulls from catalog.beer / Untappd. (Not beer.db —
   that source is dead, see DEAD-ENDS DE-001.)
 - `m4_evaluate.py` — model vs. B0/B1/B2 across N. Produces the crossover plot.

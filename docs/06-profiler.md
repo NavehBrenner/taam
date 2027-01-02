@@ -386,12 +386,137 @@ number that ABV already gave us, and close to nothing else.
 The axes are heavily collinear — hoppy↔bitter, malty↔sweet↔body. Compressing
 them is the cheapest available fix for the small-N problem in `07`.
 
-**PCA first**, because it is three lines and interpretable. Expectation (to be
-tested): 3–5 components carry 80%+ of the variance, PC1 ≈ light/crisp ↔
+**PCA first**, because it is three lines and interpretable. Expectation, written
+before the run: 3–5 components carry 80%+ of the variance, PC1 ≈ light/crisp ↔
 dark/rich, PC2 ≈ bitter/hoppy ↔ sweet/malty.
 
 An autoencoder (D-003 option C) is only worth it if PCA leaves a lot on the
 table. At 3.2k rows and ~16 dimensions, that would be surprising.
+
+### What M1 returned (2026-09-04, NVB-77)
+
+`scripts/m1_profile_space.py`, controls in `tests/test_m1_harness.py`.
+Correlation PCA on the **labelled** Kaggle vectors — all 3,197 rows, since the
+labels do not come from the description and the `Notes:` trap that cost M0 40%
+of the set does not apply. Not on profiler predictions: NVB-96 measured the
+profiler's within-style signal as thin, and PCA on predictions would inherit
+that thinness and report it as the shape of taste.
+
+**The kill criterion did not fire, and it is now a criterion that could have.**
+As written in `ROADMAP.md` it said "variance spread flat across 12+ components",
+against an assumed ~16-axis vocabulary; with 11 axes that is arithmetically
+impossible. Restated before the run — see the M1 section of `ROADMAP.md` for the
+derivation — the bar is **≥ 8 of 11 components for 80%**, one below the 9 a flat
+spectrum would need.
+
+| PC | var % | 95% CI | cum % | flat % | broken stick % | perm null p95 | bootstrap \|cos\| |
+|---|---|---|---|---|---|---|---|
+| 1 | 25.5 | 24.4–26.9 | 25.5 | 9.1 | 27.5 | 10.2 | 0.981 |
+| 2 | 22.1 | 21.0–23.6 | 47.6 | 9.1 | 18.4 | 9.8 | 0.977 |
+| 3 | 18.4 | 17.7–19.3 | 66.1 | 9.1 | 13.8 | 9.7 | 0.990 |
+| 4 | 9.2 | 8.3–11.4 | 75.2 | 9.1 | 10.8 | 9.5 | 0.937 |
+| 5 | 7.7 | 7.0–8.2 | 83.0 | 9.1 | 8.5 | 9.3 | — |
+| 6 | 6.6 | 6.2–6.8 | 89.6 | 9.1 | 6.7 | 9.2 | — |
+| 7 | 4.0 | 3.7–4.2 | 93.5 | 9.1 | 5.2 | 9.1 | — |
+| 8 | 2.9 | 2.7–3.1 | 96.4 | 9.1 | 3.9 | 8.9 | — |
+| 9–11 | 1.4 / 1.2 / 1.0 | | 100.0 | 9.1 | | | — |
+
+CIs and \|cos\| from 200 bootstrap resamples of the beers; the permutation null
+is 200 refits with each axis shuffled independently.
+
+**Headline: 5 of 11 components carry 80%** (bootstrap CI 5–5; a flat spectrum
+would need 9; covariance PCA on the unstandardised axes says 4). Effective
+dimensionality — (Σλ)²/Σλ², which needs no threshold — is **5.90 of 11**.
+
+That is a pass at the bottom of the passing range, and it is worth saying
+plainly: the compression is **real but modest**. It halves the parameter count
+for D-006; it does not collapse it. The pre-run expectation of 3–5 was right at
+its pessimistic end.
+
+**The count depends on which question you ask, and the two answers differ:**
+
+- *"How many for 80% of the variance?"* → **5**. This is the ROADMAP bar.
+- *"How many are more than noise?"* → **3**, carrying 66%. PC1–PC3 clear the
+  permutation null by 8–12 points; PC4 (9.2%) sits *below* its p95 (9.5%).
+- *D-003's own pre-registered test* — option C is triggered only if PCA leaves
+  >30% unexplained in the first four components — comes out at **24.8%**. Not
+  triggered, and not comfortably: 5 points of margin.
+
+So the honest answer is an interval, 3–5, not a number. M3 should carry 4 as the
+working value with 3 and 5 as the sensitivity check.
+
+One caution on that middle bullet, because it is the sort of thing that quietly
+corrupts a table: a permutation null cannot be read independently per component.
+Both spectra sum to 100%, so a real spectrum with strong leading components is
+*forced* to fall below the null further down — the same known downward bias
+Horn's parallel analysis has. "PC4 is at the noise bar" is therefore a soft
+statement, and the strong one is only the positive direction: PC1–PC3 are
+comfortably more than noise.
+
+The broken-stick column reads oddly and it is not an error. PC1 fails it (25.5
+vs 27.5) while PC2 and PC3 pass. Broken-stick hands the first stick 27.5% and
+this spectrum has three near-equal leaders rather than one dominant factor, so
+failing at PC1 is a statement about the *shape* of the top of the spectrum, not
+a claim that PC1 is noise.
+
+#### Naming them — the prediction was half right
+
+| | loadings | bottom of the axis | top of the axis |
+|---|---|---|---|
+| **PC1** (25.5%) | Malty .53, Body .51, Bitter .42, Sweet .36, Alcohol .28 | Happoshu (Sapporo, Asahi, Orion) | oatmeal / imperial stouts |
+| **PC2** (22.1%) | Sour .58, Fruits .58, Astringency .41, Sweet .30 | roggenbier, eisbock, sahti | gueuze, fruit lambic, wild ale |
+| **PC3** (18.4%) | Hoppy .53, Bitter .42, Astringency .36, Alcohol −.37, Sweet −.30 | | |
+| **PC4** (9.2%) | Salty .69, Spices .63 | | |
+
+- **PC1 is "rich and dark ↔ thin and light"** — as predicted, and the extremes
+  are textbook: Japanese happoshu at one end, oatmeal and espresso stouts at the
+  other. Bootstrap direction stability 0.981 \|cos\|.
+- **PC2 is sourness, not hop character.** The prediction said PC2 ≈
+  bitter/hoppy ↔ sweet/malty. It is wrong: **sour/fruity/funky** is the second
+  axis, and hop character is only PC3. In this catalog, sourness spans a wider
+  range than bitterness does. Stability 0.977.
+- **"Bitter" is two different things.** It loads 0.42 on PC1 *and* 0.42 on PC3 —
+  roast bitterness travels with body and malt, hop bitterness with hoppiness and
+  astringency. A single `Bitter` axis is averaging two flavours that a palate
+  almost certainly separates. See the new sub-question under D-001.
+- **PC4 is Salty + Spices**, bootstrap-stable at 0.937 but below the noise bar,
+  so: suggestive, not established. It is also what `salty` does in this data —
+  see D-001's open sub-question.
+
+#### Where the structure lives: between styles or within them?
+
+58% of the axis variance is between styles, so a low-dimensional answer on the
+full set could just be a low-dimensional *style menu*. It is not:
+
+| | components for 80% | effective dim |
+|---|---|---|
+| all 3,197 beers | 5 | 5.90 |
+| the 111 style means alone | 4 | 4.55 |
+| within-style residual | 6 | 5.92 |
+
+And the directions are the *same* directions. The share of each full-set
+component lying inside the top-4 subspace of the style-mean PCA and of the
+residual PCA (a random direction would score 4/11 = 0.36):
+
+| PC | in style-mean top-4 | in residual top-4 |
+|---|---|---|
+| 1 | 0.99 | 0.99 |
+| 2 | 0.98 | 0.98 |
+| 3 | 0.98 | 0.98 |
+| 4 | 0.66 | 0.78 |
+
+Read that as: **the style menu and the beers inside a style vary along the same
+three directions** — styles simply spread further along them. The residual
+cannot contain any style information by construction, so this is the check that
+the PCA is not laundering the style label, and it passes. Within-style variation
+is very slightly *less* compressible (6 components vs 5), which is the expected
+direction and a small effect.
+
+A subspace comparison rather than a component-by-component one on purpose: PC2
+and PC3 are 22.1% and 18.4%, near enough to degenerate that which one comes out
+first is close to arbitrary, and a pairwise cosine would measure that
+arbitrariness rather than the structure. Measured pairwise, PC1-to-PC1 scores
+0.43 and looks like a disagreement; it is not one.
 
 ## Clustering, and one warning
 
@@ -401,3 +526,53 @@ Style is a marketing-contaminated proxy for flavour. The useful output looks
 like *"crisp, low-bitter, light-bodied — mostly lagers and pilsners, plus some
 wheat beers"*, which is a truer statement about a palate than "you like lagers"
 and is arrived at honestly.
+
+### What the clustering returned (2026-09-04, NVB-77)
+
+k-means on the standardised axes, k = 2…10, each k scored against the same data
+with every axis shuffled independently — because a structureless cloud still
+returns a positive silhouette and the raw number alone means nothing.
+
+| k | silhouette | null | lift | ARI vs style | NMI | NMI null |
+|---|---|---|---|---|---|---|
+| 5 | 0.212 | 0.093 | 0.119 | 0.031 | 0.274 | 0.025 |
+| 6 | 0.226 | 0.102 | 0.123 | 0.035 | 0.297 | 0.030 |
+| **7** | **0.230** | 0.102 | **0.128** | 0.040 | 0.316 | 0.035 |
+| 8 | 0.208 | 0.103 | 0.105 | 0.043 | 0.327 | 0.039 |
+| 10 | 0.210 | 0.107 | 0.103 | 0.055 | 0.365 | 0.051 |
+
+**The structure is real and soft.** Silhouette peaks at k = 7 and beats its null
+everywhere, so it is not nothing — but 0.23 in absolute terms is a continuum
+with dense regions, not seven islands. The PC1/PC2 scatter says the same thing
+by eye: styles occupy overlapping neighbourhoods (`data/processed/`, produced by
+`--plots`). Anything downstream that assumes a beer belongs to one cluster is
+overstating this.
+
+NMI against the style label is 0.32 at k = 7 against a null of 0.035: the
+clusters carry real style information and are a long way from *being* the style
+label, which is the outcome the issue asked for. (ARI is held down by the count
+mismatch — 111 styles, 7 clusters — so read NMI for the level and ARI for the
+trend.)
+
+The seven, named by centroid and by the styles that dominate them:
+
+| | share | tastes like | mostly |
+|---|---|---|---|
+| 0 | 5% | Spices +3.2, low hop | pumpkin, smoked, chile beers |
+| 1 | 20% | Body +1.2, Malty +1.2, Bitter +0.8 | stouts, porters, brown ales |
+| 2 | 15% | Hoppy +1.7, Bitter +1.2 | IPAs, English bitters |
+| 3 | 8% | Sour +2.7, Fruits +1.8, Astringency +1.6 | lambics, Flanders reds, wild ales |
+| 4 | 10% | Salty +1.6, Astringency +1.1, low sweet | German pilsners, helles, kölsch |
+| 5 | 25% | everything low; Body −0.8, Malty −0.8 | adjunct/light lagers, hefeweizen |
+| 6 | 17% | Alcohol +1.5, Sweet +1.3, Fruits +0.6 | dubbels, quads, Scotch ales |
+
+Cluster 4 is the "crisp, low-bitter, light-bodied — mostly lagers and pilsners"
+readout the doc asked for, arrived at from flavour rather than from the style
+name. Cluster 5, a quarter of the catalog, is the one to watch: it is defined by
+the *absence* of everything, which is either a real region of beer or the place
+where thin descriptions go.
+
+**k = 7 is chosen but not established.** The silhouette differences between
+k = 6, 7 and 8 are 0.02 and the selection was not bootstrapped, so k is a
+reading of a shallow curve. Nothing downstream should treat "seven clusters" as
+a fact about beer.

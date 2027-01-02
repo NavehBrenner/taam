@@ -61,9 +61,39 @@ into the vector at all. Drop anything under r ≈ 0.4.
 
 ## M1 — Profile space structure
 
-1. PCA the labelled profile vectors. How many components for 80% variance?
-2. Try to name the components. Look at the extremes of each.
-3. k-means in profile space; check which styles dominate each cluster.
+> **Status: RUN. The kill criterion did not fire (2026-09-04, NVB-77)** — and
+> it is now a criterion that *could* have; see the restatement below. Table in
+> `docs/06-profiler.md`, reading in `docs/walkthroughs/NVB-77.md`, leans moved
+> in D-003 and D-001.
+>
+> Headline: **5 of 11 components carry 80%**, effective dimensionality 5.90 of
+> 11, against 9 for a flat spectrum. A pass at the bottom of the passing range —
+> the compression is real but modest, 11 → 5 rather than 11 → 3. Only the first
+> **three** components clear a permutation null, and they carry 66%, so the
+> honest answer is an interval of 3–5 and D-003 gained a sub-question about
+> which one M3 spends.
+>
+> PC1 is rich/dark ↔ thin/light, as predicted. **PC2 is sourness, not hop
+> character** — that half of the prediction was wrong, and hop character is only
+> PC3. `Bitter` loads equally on PC1 and PC3, i.e. the vocabulary's one bitter
+> axis is averaging roast and hop bitterness (new D-001 sub-question).
+>
+> Run on the **labelled** vectors, not on profiler predictions: NVB-96 measured
+> the profiler's within-style signal as thin and PCA on predictions would
+> inherit that. Checked against a PCA of the style means alone, since 58% of the
+> variance is between styles — the top three components come out as the same
+> directions within style as between, so the reduction is not a laundered style
+> label.
+>
+> `scripts/m1_profile_space.py`, controls in `tests/test_m1_harness.py`.
+
+1. ~~PCA the labelled profile vectors. How many components for 80% variance?~~
+   **RUN: 5 of 11.**
+2. ~~Try to name the components. Look at the extremes of each.~~ **RUN: PC1–PC3
+   named, PC2 not the one we expected.**
+3. ~~k-means in profile space; check which styles dominate each cluster.~~
+   **RUN: 7 soft clusters, silhouette 0.230 against a null of 0.102.** Real
+   structure, but a continuum with dense regions rather than islands.
 4. ~~**New, from M0:** score *within-style* discrimination.~~
    **RUN (2026-09-02, NVB-96). The +0.03 does not live there.** Scored on the
    residual after the style mean is removed, only `Alcohol` clears r = 0.40
@@ -77,9 +107,33 @@ into the vector at all. Drop anything under r ≈ 0.4.
 
 **Success:** ≤5 components explain ≥80%, and at least PC1 and PC2 are nameable.
 This directly sets the parameter count for M3.
-**Kill criteria:** variance is spread flat across 12+ components. Then the taste
-space is genuinely high-dimensional, small-N learning gets much harder, and
-D-003/D-006 need rethinking (probably toward a stronger prior, D-007 option C).
+
+**Kill criteria (restated 2026-09-04, NVB-77 — the old bar could not fire).**
+It was written as *"variance spread flat across 12+ components"* when D-003
+assumed a ~16-axis vocabulary. The Kaggle set ships **11** scoreable axes, so
+"12+ components" is arithmetically impossible: as stated, the experiment could
+not fail. Restated on the same logic, rescaled to p = 11:
+
+> **Kill: 8 or more of the 11 components are needed to reach 80% of the
+> variance.**
+
+Where 8 comes from: a perfectly flat (isotropic) spectrum over p axes needs
+⌈0.8p⌉ components for 80% — 13 of 16 under the old assumption, **9 of 11** here.
+The old bar sat one component below flat; so does this one. At 8+, PCA has
+bought at most 3 dimensions out of 11 and D-003 option B is not paying for
+itself: the taste space is effectively high-dimensional, small-N learning gets
+much harder, and D-003/D-006 need rethinking (probably toward a stronger prior,
+D-007 option C).
+
+6–7 components is deliberately neither success nor kill — a real but unexciting
+compression, which is an answer and not a verdict.
+
+Reported alongside but **not** gating, because one threshold on a continuous
+spectrum is a blunt instrument: **effective dimensionality**
+n_eff = (Σλ)²/Σλ² (= p exactly when flat, = 1 when one component carries
+everything), and every component against a **broken-stick and column-permutation
+null** — "is this component more than noise" has an actual baseline and should be
+answered with it rather than by eye.
 
 ---
 
