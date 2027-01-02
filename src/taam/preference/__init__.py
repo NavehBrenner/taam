@@ -1,1 +1,1 @@
-"""See docs/03-architecture.md. Not implemented — project is in design phase."""
+"""The learned palate. See `model.py` and docs/07-preference-model.md."""

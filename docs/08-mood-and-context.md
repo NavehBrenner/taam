@@ -1,5 +1,12 @@
 # 08 — Mood and Context
 
+> **Implemented (NVB-115):** mechanism 1 as soft filters (`light` ≤ 5%, `strong` ≥
+> 7%) and mechanism 3 as an uncertainty weight (`safe`, `explore`), in
+> `src/taam/recommend/rank.py`. The penalty size is hand-set, not learned.
+> Mechanism 2 waits for data. The free-text `occasion` goes to Claude, which is
+> option C in a narrow form: it may break ties, and its output never enters
+> the training data.
+
 ## The observation that makes this tractable
 
 The example moods look like one feature. They are not:

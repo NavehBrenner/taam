@@ -11,6 +11,12 @@ tags are pre-filled from the last check-in and Enter accepts them.
 Deliberately not built: a phone app, offline sync, prediction display, OCR.
 Data collected now cannot be backfilled; a UI can be written at any time.
 
+## Second surface: Claude, over MCP (NVB-115, 2026-12-31)
+
+See `docs/15-mcp-server.md`. A photo of the menu goes to Claude, which reads it;
+the check-in happens in the same chat, when Claude asks. The prediction is shown
+after the rating, never before, as this document leans.
+
 ## The binding constraint
 
 **Under 30 seconds, one-handed, in a noisy bar, possibly after two beers.**

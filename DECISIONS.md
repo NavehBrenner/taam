@@ -30,7 +30,7 @@ re-deriving it.
 | D-009 | Check-in questions | 1 rating + 3 rotating, ≤30s | OPEN |
 | D-010 | Rating scale | 0–10 integer, or forced pairwise | OPEN |
 | D-011 | Exploration policy | Thompson sampling | OPEN |
-| D-012 | App surface | SQLite + CLI first, Telegram bot second | OPEN |
+| D-012 | App surface | SQLite + CLI, then **MCP server used from Claude** | OPEN |
 | D-013 | Hosting, license, privacy | Private repo, no license | OPEN |
 | D-014 | Cross-domain shared axes | 8 shared + per-domain tail | OPEN |
 | D-015 | Item identity and dedup | normalised key **+ a merge step** | OPEN |
@@ -406,6 +406,20 @@ decomposition, not fine-tuning.
 
 ---
 
+**Evidence from NVB-115 (2026-12-31).** Option A runs, on all 11 axes with a
+population covariance instead of a PCA reduction, plus style and item effects.
+It beats B2 at every N on 1,000 held-out drinkers, and beats the crowd's score by
+only 4% MAE at N = 50 (`docs/10-evaluation.md`). Lean unchanged; B and C are
+untested.
+
+**New option F — option A with item factors learned from the population's
+ratings** (matrix factorisation supplies the item vector, not the person's). Tried
+with 4 and 8 factors per beer and per style, on 300 held-out drinkers: no metric
+moved by more than ±0.01 at any N. Not in `DEAD-ENDS.md`, because the experiment
+was a throwaway script and the numbers cannot be reproduced from this repo.
+
+---
+
 ## D-007 — Population prior
 
 *Where does the "reasonable human palate" prior come from?*
@@ -422,6 +436,20 @@ decomposition, not fine-tuning.
 
 **Open worry:** the 2011 cutoff. Palate axes are probably stable; beer fashion is
 not. Needs a sanity check before leaning on it.
+
+---
+
+**Option C is implemented (NVB-115, 2026-12-31)** and is what makes N = 0 useful:
+the no-prior ridge needs about 30 ratings to match B0 on MAE and is still
+behind the population model at 50. Loosening the prior so that an unusual person
+could move it faster was tested and **made things worse, including for the fifth
+of drinkers who agree least with the crowd** (ρ at N = 50, known beers: 0.306 as
+fitted, 0.250 at 4×; 600 drinkers). `--loosen 4` reproduces the overall
+comparison.
+
+The open worry stands and has company: the data ends in 2012 *and* it is beer
+enthusiasts, who mark pale lager down hard. Option D is partly covered by logging
+remembered beers (`from_memory`, assumed to be twice as noisy).
 
 ---
 
@@ -502,6 +530,12 @@ mood (D-008), so this is more load-bearing than it looks.
 
 ---
 
+**In use (NVB-115):** a UCB-style bonus (option B) behind the `explore` mood,
+because "ranked up for being uncertain" can be explained in a chat and gives the
+same answer twice. Thompson sampling remains the lean for browsing a catalog.
+
+---
+
 ## D-012 — App surface
 
 | Option | For | Against |
@@ -513,6 +547,16 @@ mood (D-008), so this is more load-bearing than it looks.
 
 **Current lean:** A for all model development, B as the first real interface,
 C for the "look at my palate" visualisations. D only if the project survives.
+
+---
+
+**New option E — an MCP server used from Claude (NVB-115, 2026-12-31).** Claude
+reads the menu photo, handles Hebrew, asks the follow-up, and supplies the phone
+app; taam supplies the memory and the numbers. For: no UI to build, works from a
+phone. Against: it runs on Naveh's PC, so the PC must be on with Claude Desktop
+open, and the experience depends on someone else's client. **Current lean: E as
+the first real interface**, B if the dependence on the PC becomes the
+bottleneck. A small always-on host would remove that dependence.
 
 ---
 
